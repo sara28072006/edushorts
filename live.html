@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShorts - Transmisje Na Żywo</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ZMIENNE --- */
+        :root {
+            --bg-base: #F0F0F5; --text-dark: #1D1D1F; --text-gray: #86868B; --text-muted: #A1A1A6; --logo-base: #1E293B; 
+            --glass-bg: rgba(255, 255, 255, 0.15); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.08); 
+            --ultra-glass-bg: rgba(255, 255, 255, 0.05); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 40px rgba(0, 0, 0, 0.05);
+            --icon-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(255, 255, 255, 0.9); --brand-accent: #7C9EFF;
+            --brand-gradient: linear-gradient(135deg, var(--brand-accent), #8B5CF6);
+            --success-color: #34C759; --error-color: #FF3B30; 
+            
+            --live-color: #FF6B6B; 
+
+            --spring-easing: cubic-bezier(0.32, 0.72, 0, 1); --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0F1115; --text-dark: #F5F5F7; --text-gray: #A1A1A6; --text-muted: #6E6E73; --logo-base: #C1C1C5; 
+            --glass-bg: rgba(30, 30, 32, 0.4); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 12px 40px rgba(0, 0, 0, 0.5); 
+            --ultra-glass-bg: rgba(15, 15, 18, 0.3); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+            --icon-bg: rgba(255, 255, 255, 0.08); --hover-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        ::-webkit-scrollbar { width: 0px; height: 0px; display: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scrollbar-width: none; }
+        body { background-color: var(--bg-base); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.5s var(--spring-easing); position: relative; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.04; z-index: 100; pointer-events: none; }
+        
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.7; animation: float 25s infinite alternate var(--spring-easing); }
+        .blob-1 { width: 50vw; height: 50vw; background: rgba(255, 107, 107, 0.1); top: -20%; left: -10%; } 
+        .blob-2 { width: 45vw; height: 45vw; background: rgba(139, 92, 246, 0.12); bottom: -15%; right: -5%; animation-delay: -3s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(4%, 6%) scale(1.05); } }
+
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(60px) saturate(180%); -webkit-backdrop-filter: blur(60px) saturate(180%); border: none; box-shadow: var(--glass-shadow); }
+        .ultra-glass { background: var(--ultra-glass-bg); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border: none; box-shadow: var(--ultra-glass-shadow); }
+
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; height: 100px; z-index: 10; flex-shrink: 0;}
+        .logo { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; width: 250px; color: var(--logo-base); transition: color 0.5s ease; display: flex; align-items: center; cursor: pointer; }
+        .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .kern-h { margin-left: -1.5px; margin-right: -2px; } 
+        .play-o { font-size: 0.75em; margin: 0 -3px 0 -2px; display: inline-block; padding: 2px; vertical-align: baseline; transform: translateY(4px); }
+        .kern-r { margin-left: -1px; } .kern-ts { margin-left: 1px; } 
+        
+        .search-container { flex: 1; display: flex; justify-content: center; padding-right: 40px;}
+        .search-bar { border-radius: 16px; padding: 10px 20px; width: 580px; max-width: 100%; display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text; }
+        .search-bar:hover { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 25px rgba(255, 255, 255, 0.1), var(--ultra-glass-shadow); }
+        [data-theme="light"] .search-bar:hover { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--ultra-glass-shadow); }
+        .search-bar:focus-within { background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 0 0 2px rgba(124, 158, 255, 0.5), var(--glass-shadow); border-color: transparent; }
+        [data-theme="light"] .search-bar:focus-within { background: #fff; }
+        .search-bar i { color: var(--text-muted); font-size: 18px; margin-left: 4px; }
+        .search-bar input { background: transparent; border: none; outline: none; margin-left: 12px; width: 100%; font-size: 14px; color: var(--text-dark); font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+        
+        .header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; width: 100%; max-width: 250px;}
+        .icon-btn { background-color: var(--icon-bg); width: 42px; height: 42px; min-width: 42px; min-height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-dark); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 18px; flex-shrink: 0;}
+        .icon-btn:hover { background-color: var(--hover-bg); transform: scale(1.06); }
+        .profile-section { display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 20px; border-radius: 40px; cursor: pointer; background-color: var(--icon-bg); transition: all 0.2s ease; flex-shrink: 0;}
+        .profile-section:hover { background-color: var(--hover-bg); transform: scale(1.02); }
+        .date-info-flat { font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; letter-spacing: 0.3px; }
+        .profile-pic { width: 34px; height: 34px; background: linear-gradient(135deg, #E2E2E2, #CFCFCF); border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+
+        /* --- SIDEBAR --- */
+        main { display: flex; flex: 1; padding: 0 40px 20px 40px; gap: 40px; align-items: stretch; overflow: hidden; height: calc(100vh - 100px); }
+        .sidebar-container { width: 250px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; padding-bottom: 10px; height: 100%;}
+        .sidebar { width: 100%; flex: 1; min-height: 0; border-radius: 28px; padding: 24px 16px; transition: all 0.6s var(--spring-easing); overflow-y: auto; scrollbar-width: none;}
+        .sidebar-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px; margin-bottom: 12px; margin-top: 5px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text-gray); font-weight: 500; font-size: 14px; margin-bottom: 6px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item i { width: 20px; text-align: center; font-size: 20px; transition: transform 0.2s; }
+        
+        .nav-item.active { background-color: var(--icon-bg); color: var(--brand-accent); font-weight: 600; box-shadow: var(--glass-shadow); }
+        .nav-item:hover:not(.active) { background-color: var(--hover-bg); color: var(--text-dark); }
+        
+        .hidden-menu-items { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.6s var(--spring-easing); }
+        .sidebar.expanded .hidden-menu-items { max-height: 500px; opacity: 1; margin-top: 6px; }
+        .expand-toggle { cursor: pointer; color: var(--brand-accent); }
+        .sidebar.expanded .expand-toggle i { transform: rotate(180deg); }
+
+        .back-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 13px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; align-self: flex-start; height: 48px; width: 100%; box-sizing: border-box; flex-shrink: 0; margin-bottom: 5px;}
+        .back-btn span, .back-btn i { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; font-size: 15px; }
+        .back-btn:hover { background: var(--hover-bg); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+
+        /* --- DASHBOARD WIDOKU LIVE --- */
+        .dashboard-wrapper { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 15px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 24px; scroll-behavior: smooth;}
+        
+        /* Hero Banner dla Live */
+        .hero-banner { 
+            position: relative; width: 100%; min-height: 280px; flex-shrink: 0; border-radius: 32px; overflow: hidden; 
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 45px 50px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.15); 
+            cursor: pointer;
+        }
+        [data-theme="light"] .hero-banner { box-shadow: 0 15px 35px rgba(0,0,0,0.05), inset 0 0 0 1px rgba(0,0,0,0.05); }
+        .hero-bg { 
+            position: absolute; inset: 0; width: 100%; height: 100%; 
+            background: linear-gradient(to right, rgba(15, 17, 21, 0.95) 0%, rgba(15, 17, 21, 0.4) 60%, transparent 100%), 
+            url('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1600&auto=format&fit=crop') center/cover; 
+            z-index: 0; transition: transform 8s ease-out; 
+        }
+        [data-theme="light"] .hero-bg { background: linear-gradient(to right, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.6) 60%, transparent 100%), url('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1600&auto=format&fit=crop') center/cover; }
+        .hero-banner:hover .hero-bg { transform: scale(1.05); }
+        .hero-content { position: relative; z-index: 1; max-width: 600px; }
+        
+        .hero-tag { 
+            display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 107, 107, 0.9); 
+            color: #fff; padding: 8px 16px; border-radius: 30px; font-size: 12px; font-weight: 800; text-transform: uppercase; 
+            letter-spacing: 1px; margin-bottom: 16px; box-shadow: 0 0 15px rgba(255, 107, 107, 0.6); 
+            animation: pulse-live 2s infinite;
+        }
+        @keyframes pulse-live {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        .hero-title { font-size: 38px; font-weight: 800; color: #fff; margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.1; }
+        [data-theme="light"] .hero-title { color: #000; }
+        .hero-desc { font-size: 16px; color: rgba(255,255,255,0.85); line-height: 1.5; margin-bottom: 24px; }
+        [data-theme="light"] .hero-desc { color: rgba(0,0,0,0.75); }
+        
+        .hero-btn { background: var(--live-color); color: #fff; border: none; padding: 14px 28px; border-radius: 40px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s var(--spring-bounce); display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);}
+        .hero-btn:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.6); }
+
+        /* --- FILTRY KATEGORII DLA LIVE --- */
+        .filter-scroll { 
+            display: flex; gap: 14px; overflow-x: auto; padding-bottom: 14px; flex-shrink: 0; margin-top: 10px;
+        }
+        .filter-scroll::-webkit-scrollbar { height: 6px; display: block; }
+        .filter-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        .filter-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        [data-theme="light"] .filter-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); }
+
+        .filter-pill { white-space: nowrap; padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 500; color: var(--text-dark); cursor: pointer; transition: all 0.3s var(--spring-easing); background: var(--icon-bg); box-shadow: var(--glass-shadow); }
+        .filter-pill:hover { background: var(--hover-bg); transform: translateY(-2px); }
+        .filter-pill.active { background: var(--text-dark); color: var(--bg-base); box-shadow: 0 8px 20px rgba(0,0,0,0.2); font-weight: 600; }
+
+        /* --- SEKCJE --- */
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; padding: 0 5px; flex-shrink: 0; margin-top: 20px;}
+        .section-title { font-size: 22px; font-weight: 700; color: var(--text-dark); letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px;}
+        .section-title i { color: var(--live-color); }
+
+        /* --- SIATKA KART LIVE --- */
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; flex-shrink: 0; }
+        .live-card { position: relative; border-radius: 24px; overflow: hidden; background: var(--ultra-glass-bg); backdrop-filter: blur(40px); box-shadow: var(--glass-shadow); transition: all 0.4s var(--spring-easing); cursor: pointer; display: flex; flex-direction: column; }
+        .live-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.3); }
+        [data-theme="dark"] .live-card:hover { box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.2); }
+        
+        .live-thumb-wrapper { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 20px 20px 0 0;}
+        .live-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s, transform 0.6s var(--spring-easing); z-index: 2; }
+        .live-card:hover .live-thumb { transform: scale(1.05); }
+
+        .vid-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; z-index: 1; pointer-events: none; }
+        .live-card.playing-preview .vid-preview { opacity: 1; z-index: 3; }
+        .live-card.playing-preview .live-thumb { opacity: 0; }
+        
+        .live-card.playing-preview .live-overlay,
+        .live-card.playing-preview .card-live-badge,
+        .live-card.playing-preview .card-viewer-count,
+        .live-card.playing-preview .upcoming-badge,
+        .live-card.playing-preview .upcoming-btn,
+        .live-card.playing-preview .play-circle { opacity: 0 !important; transition: 0.3s; }
+        
+        .live-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.2); z-index: 4; transition: opacity 0.3s; pointer-events: none;}
+        .live-card:hover:not(.playing-preview) .live-overlay { background: rgba(0,0,0,0.4); }
+        
+        .card-live-badge {
+            position: absolute; top: 12px; left: 12px; background: rgba(255, 107, 107, 0.9); color: #fff; font-size: 11px; font-weight: 800;
+            padding: 4px 8px; border-radius: 8px; z-index: 5; display: flex; align-items: center; gap: 4px;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.6); animation: pulse-live 2s infinite; letter-spacing: 0.5px; pointer-events: none;
+        }
+
+        .card-viewer-count {
+            position: absolute; top: 12px; right: 12px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 12px; font-weight: 600;
+            padding: 4px 10px; border-radius: 8px; z-index: 5; display: flex; align-items: center; gap: 6px; backdrop-filter: blur(5px); pointer-events: none;
+        }
+
+        .play-circle { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); z-index: 5;
+            width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); 
+            display: flex; justify-content: center; align-items: center; color: #fff; font-size: 28px; 
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4), 0 10px 20px rgba(0,0,0,0.3); opacity: 0; transition: all 0.4s var(--spring-bounce); 
+            pointer-events: none;
+        }
+        .live-card:hover:not(.playing-preview) .play-circle { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        .live-info { padding: 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: space-between;}
+        .live-title { font-size: 16px; font-weight: 600; color: var(--text-dark); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .live-meta { display: flex; align-items: center; justify-content: space-between; }
+        .live-creator { display: flex; align-items: center; gap: 10px; }
+        .live-creator-pic { width: 30px; height: 30px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid rgba(161,161,166,0.3);}
+        .live-creator-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+        .live-tag { background: var(--icon-bg); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; color: var(--text-gray); }
+
+        /* --- NADCHODZĄCE WYDARZENIA --- */
+        .upcoming-badge {
+            position: absolute; top: 12px; left: 12px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; font-weight: 700;
+            padding: 4px 10px; border-radius: 8px; z-index: 5; display: flex; align-items: center; gap: 6px; backdrop-filter: blur(5px);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); pointer-events: none;
+        }
+        .upcoming-btn {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); z-index: 10;
+            background: var(--brand-gradient); color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 12px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px; border: none; opacity: 0; transition: all 0.4s var(--spring-bounce);
+            box-shadow: 0 10px 20px rgba(124, 158, 255, 0.4); cursor: pointer; white-space: nowrap;
+        }
+        .live-card:hover:not(.playing-preview) .upcoming-btn { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Edu<span class="brand-text">S</span><span class="brand-text kern-h">h</span><i class="ph-fill ph-play-circle play-o brand-text"></i><span class="brand-text kern-r">r</span><span class="brand-text kern-ts">ts</span></div>
+        <div class="search-container">
+            <div class="search-bar ultra-glass">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Szukaj transmisji, kanałów...">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn glass-panel" onclick="toggleTheme()" id="themeBtn"><i class="ph ph-sun"></i></button>
+            <button class="icon-btn glass-panel"><i class="ph ph-bell"></i></button>
+            <div class="profile-section glass-panel" onclick="window.location.href='profil.html'">
+                <div class="date-info-flat" id="live-clock">-- -- ----, --:--</div>
+                <div class="profile-pic"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="sidebar-container">
+            <aside class="sidebar ultra-glass expanded" id="sidebarMenu">
+                <div class="sidebar-title">Menu</div>
+                
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a>
+                <a href="polecane.html" class="nav-item"><i class="ph ph-fire"></i> Polecane</a>
+                <a href="kategorie.html" class="nav-item"><i class="ph ph-shapes"></i> Kategorie</a>
+                <a href="ulubione.html" class="nav-item"><i class="ph ph-heart"></i> Ulubione</a>
+                
+                <a href="live.html" class="nav-item active"><i class="ph-fill ph-broadcast"></i> Live</a>
+                
+                <div class="hidden-menu-items">
+                    <a href="historia.html" class="nav-item"><i class="ph ph-clock-counter-clockwise"></i> Historia</a>
+                    <a href="profil.html" class="nav-item"><i class="ph ph-user"></i> Profil</a>
+                    <a href="ustawienia.html" class="nav-item"><i class="ph ph-gear"></i> Ustawienia</a>
+                </div>
+                <a href="javascript:void(0)" class="nav-item expand-toggle" onclick="toggleMenu()"><i class="ph ph-caret-down"></i> <span id="expandText">Zwiń</span></a>
+            </aside>
+            <a href="index.html" class="back-btn glass-panel"><i class="ph ph-sign-out"></i><span>Back to Edunity</span></a>
+        </div>
+
+        <div class="dashboard-wrapper">
+            
+            <div class="hero-banner" onclick="window.location.href='liveshort.html'">
+                <div class="hero-bg"></div>
+                <div class="hero-content">
+                    <div class="hero-tag"><i class="ph-fill ph-record"></i> TERAZ NA ŻYWO</div>
+                    <h1 class="hero-title">Wielka Powtórka z Matematyki. Ostatnie szlify przed maturą!</h1>
+                    <p class="hero-desc">Dołącz do ponad 15 tysięcy uczniów. Przerabiamy najtrudniejsze zadania z prawdopodobieństwa i geometrii analitycznej.</p>
+                    <button class="hero-btn"><i class="ph-bold ph-sign-in"></i> Dołącz do transmisji</button>
+                </div>
+            </div>
+
+            <div class="filter-scroll">
+                <div class="filter-pill active">Wszystkie streamy</div>
+                <div class="filter-pill">📚 Wspólna Nauka (Study with me)</div>
+                <div class="filter-pill">💬 Q&A z Nauczycielami</div>
+                <div class="filter-pill">🎓 Korepetycje (Matma)</div>
+                <div class="filter-pill">🇬🇧 Speaking Club</div>
+                <div class="filter-pill">🏆 Konkursy</div>
+            </div>
+
+            <section>
+                <div class="section-header">
+                    <h2 class="section-title"><i class="ph-fill ph-broadcast"></i> Trwają teraz</h2>
+                </div>
+                
+                <div class="video-grid">
+                    
+                    <div class="live-card" onclick="window.location.href='liveshort.html'">
+                        <div class="live-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80" class="live-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" muted loop playsinline></video>
+                            <div class="live-overlay"></div>
+                            <div class="card-live-badge"><i class="ph-fill ph-record"></i> LIVE</div>
+                            <div class="card-viewer-count"><i class="ph-fill ph-users"></i> 3.2k</div>
+                            <div class="play-circle"><i class="ph-fill ph-play"></i></div>
+                        </div>
+                        <div class="live-info">
+                            <div class="live-title">Pomodoro 50/10 🍅 | Uczymy się razem w ciszy. Dołącz i zrób zadania!</div>
+                            <div class="live-meta">
+                                <div class="live-creator">
+                                    <div class="live-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="live-creator-name">Kasia.Study</span>
+                                </div>
+                                <div class="live-tag">Study with me</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="live-card" onclick="window.location.href='liveshort.html'">
+                        <div class="live-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=600&q=80" class="live-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-connection-with-particles-10902-large.mp4" muted loop playsinline></video>
+                            <div class="live-overlay"></div>
+                            <div class="card-live-badge"><i class="ph-fill ph-record"></i> LIVE</div>
+                            <div class="card-viewer-count"><i class="ph-fill ph-users"></i> 1.8k</div>
+                            <div class="play-circle"><i class="ph-fill ph-play"></i></div>
+                        </div>
+                        <div class="live-info">
+                            <div class="live-title">Kodujemy kalkulator w Pythonie od zera! 🐍 [Dla początkujących]</div>
+                            <div class="live-meta">
+                                <div class="live-creator">
+                                    <div class="live-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="live-creator-name">Jan_IT</span>
+                                </div>
+                                <div class="live-tag">Programowanie</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="live-card" onclick="window.location.href='liveshort.html'">
+                        <div class="live-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80" class="live-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-galaxy-with-stars-and-nebula-in-space-2605-large.mp4" muted loop playsinline></video>
+                            <div class="live-overlay"></div>
+                            <div class="card-live-badge"><i class="ph-fill ph-record"></i> LIVE</div>
+                            <div class="card-viewer-count"><i class="ph-fill ph-users"></i> 890</div>
+                            <div class="play-circle"><i class="ph-fill ph-play"></i></div>
+                        </div>
+                        <div class="live-info">
+                            <div class="live-title">Q&A Biologia: Rozwiązuję Wasze zadania z Genetyki na żywo 🧬</div>
+                            <div class="live-meta">
+                                <div class="live-creator">
+                                    <div class="live-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="live-creator-name">BioMaster_Edu</span>
+                                </div>
+                                <div class="live-tag">Q&A Biologia</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title" style="color: var(--text-dark);"><i class="ph-fill ph-calendar" style="color: var(--brand-accent);"></i> Nadchodzące transmisje</h2>
+                </div>
+                
+                <div class="video-grid">
+                    
+                    <div class="live-card" onclick="window.location.href='liveshort.html'">
+                        <div class="live-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80" class="live-thumb" style="filter: grayscale(40%);" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" muted loop playsinline></video>
+                            <div class="live-overlay"></div>
+                            <div class="upcoming-badge"><i class="ph-bold ph-clock"></i> Dzisiaj, 18:00</div>
+                            <button class="upcoming-btn"><i class="ph-bold ph-bell"></i> Przypomnij mi</button>
+                        </div>
+                        <div class="live-info">
+                            <div class="live-title">Angielski Speaking Club: Rozmawiamy o podróżach ✈️🌍</div>
+                            <div class="live-meta">
+                                <div class="live-creator">
+                                    <div class="live-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="live-creator-name">Native_Tutor</span>
+                                </div>
+                                <div class="live-tag">Języki</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="live-card" onclick="window.location.href='liveshort.html'">
+                        <div class="live-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1603126859595-8e506552d5e1?auto=format&fit=crop&w=600&q=80" class="live-thumb" style="filter: grayscale(40%);" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-connection-with-particles-10902-large.mp4" muted loop playsinline></video>
+                            <div class="live-overlay"></div>
+                            <div class="upcoming-badge"><i class="ph-bold ph-clock"></i> Jutro, 16:30</div>
+                            <button class="upcoming-btn"><i class="ph-bold ph-bell"></i> Przypomnij mi</button>
+                        </div>
+                        <div class="live-info">
+                            <div class="live-title">Wybuchowe Eksperymenty Chemiczne w Labie! 💥🧪</div>
+                            <div class="live-meta">
+                                <div class="live-creator">
+                                    <div class="live-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="live-creator-name">ChemiaFun</span>
+                                </div>
+                                <div class="live-tag">Eksperymenty</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const textSpan = document.getElementById('expandText');
+            sidebar.classList.toggle('expanded');
+            textSpan.textContent = sidebar.classList.contains('expanded') ? "Zwiń" : "Rozwiń";
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+            document.getElementById('live-clock').textContent = `${now.getDate()} ${months[now.getMonth()]}, ${days[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+// --- AUTOMATYCZNY MOTYW OPARTY NA ZEGARZE (5:00 - 18:00) ---
+        
+        function applyTimeTheme() {
+            const hour = new Date().getHours();
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle'); // Dla zakładki ustawień
+
+            // Od 5:00 do 17:59 jest dzień. Od 18:00 do 4:59 jest noc.
+            const isDaytime = hour >= 5 && hour < 18;
+            const targetTheme = isDaytime ? 'light' : 'dark';
+
+            // Zmieniamy tryb tylko wtedy, gdy różni się od docelowego
+            if (htmlEl.getAttribute('data-theme') !== targetTheme) {
+                htmlEl.setAttribute('data-theme', targetTheme);
+
+                // Aktualizacja ikonki słońce/księżyc
+                if (targetTheme === 'light') {
+                    if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon');
+                    if(mainToggle) mainToggle.checked = false;
+                } else {
+                    if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun');
+                    if(mainToggle) mainToggle.checked = true;
+                }
+            }
+        }
+
+        // 1. Sprawdź czas i ustaw motyw od razu podczas ładowania strony (brak mrugania ekranu)
+        applyTimeTheme();
+
+        // 2. Sprawdzaj czas co minutę (jeśli wybije 18:00, strona sama przyciemni się na żywo!)
+        setInterval(applyTimeTheme, 60000);
+
+        // 3. Po całkowitym załadowaniu strony zaktualizuj też ikonki
+        document.addEventListener('DOMContentLoaded', applyTimeTheme);
+
+        // 4. Przycisk ręczny nadal działa (dla osób, które chcą zmienić motyw na chwilę)
+        function toggleTheme(fromCheckbox = false) {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle');
+            
+            if (htmlEl.getAttribute('data-theme') === 'light') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = true;
+            } else {
+                htmlEl.setAttribute('data-theme', 'light');
+                if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = false;
+            }
+        }
+        
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Przycisk Przypomnij mi (ignoruje kliknięcie w rodzica / przekierowanie)
+        document.querySelectorAll('.upcoming-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation(); 
+                if(this.classList.contains('set')) {
+                    this.innerHTML = '<i class="ph-bold ph-bell"></i> Przypomnij mi';
+                    this.style.background = 'var(--brand-gradient)';
+                    this.classList.remove('set');
+                } else {
+                    this.innerHTML = '<i class="ph-fill ph-bell-ringing"></i> Przypomnienie ustawione';
+                    this.style.background = 'var(--success-color)';
+                    this.classList.add('set');
+                }
+            });
+        });
+
+        // Skrypt podglądu wideo (Hover Play na 2 sekundy)
+        let hoverTimers = new Map();
+
+        document.querySelectorAll('.live-card').forEach((card, index) => {
+            const video = card.querySelector('.vid-preview');
+            if (!video) return;
+
+            card.addEventListener('mouseenter', () => {
+                const timer = setTimeout(() => {
+                    card.classList.add('playing-preview');
+                    video.play().catch(e => console.warn("Autoplay wideo zablokowany", e));
+                }, 2000); 
+                hoverTimers.set(index, timer);
+            });
+
+            card.addEventListener('mouseleave', () => {
+                clearTimeout(hoverTimers.get(index));
+                if (card.classList.contains('playing-preview')) {
+                    card.classList.remove('playing-preview');
+                    video.pause();
+                    video.currentTime = 0;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

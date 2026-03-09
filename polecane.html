@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShorts - Polecane</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #F0F0F5; --text-dark: #1D1D1F; --text-gray: #86868B; --text-muted: #A1A1A6; --logo-base: #1E293B; 
+            --glass-bg: rgba(255, 255, 255, 0.15); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.08); 
+            --ultra-glass-bg: rgba(255, 255, 255, 0.05); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 40px rgba(0, 0, 0, 0.05);
+            --icon-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(255, 255, 255, 0.9); --brand-accent: #7C9EFF;
+            --brand-gradient: linear-gradient(135deg, var(--brand-accent), #8B5CF6);
+            --spring-easing: cubic-bezier(0.32, 0.72, 0, 1); --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        [data-theme="dark"] {
+            --bg-base: #0F1115; --text-dark: #F5F5F7; --text-gray: #A1A1A6; --text-muted: #6E6E73; --logo-base: #C1C1C5; 
+            --glass-bg: rgba(30, 30, 32, 0.4); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 12px 40px rgba(0, 0, 0, 0.5); 
+            --ultra-glass-bg: rgba(15, 15, 18, 0.3); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+            --icon-bg: rgba(255, 255, 255, 0.08); --hover-bg: rgba(255, 255, 255, 0.15);
+        }
+        ::-webkit-scrollbar { width: 0px; height: 0px; display: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scrollbar-width: none; }
+        body { background-color: var(--bg-base); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.5s var(--spring-easing); position: relative; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.04; z-index: 100; pointer-events: none; }
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.7; animation: float 25s infinite alternate var(--spring-easing); }
+        .blob-1 { width: 50vw; height: 50vw; background: rgba(139, 92, 246, 0.15); top: -20%; left: 20%; }
+        .blob-2 { width: 45vw; height: 45vw; background: rgba(124, 158, 255, 0.15); bottom: -15%; right: -5%; animation-delay: -3s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-3%, 5%) scale(1.05); } }
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(60px) saturate(180%); -webkit-backdrop-filter: blur(60px) saturate(180%); border: none; box-shadow: var(--glass-shadow); }
+        .ultra-glass { background: var(--ultra-glass-bg); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border: none; box-shadow: var(--ultra-glass-shadow); }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; height: 100px; z-index: 10; flex-shrink: 0;}
+        .logo { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; width: 250px; color: var(--logo-base); transition: color 0.5s ease; display: flex; align-items: center; cursor: pointer; }
+        .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .kern-h { margin-left: -1.5px; margin-right: -2px; } 
+        .play-o { font-size: 0.75em; margin: 0 -3px 0 -2px; display: inline-block; padding: 2px; vertical-align: baseline; transform: translateY(4px); }
+        .kern-r { margin-left: -1px; } .kern-ts { margin-left: 1px; } 
+        .search-container { flex: 1; display: flex; justify-content: center; }
+        .search-bar { border-radius: 16px; padding: 10px 20px; width: 580px; max-width: 100%; display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text; }
+        .search-bar:hover { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 25px rgba(255, 255, 255, 0.1), var(--ultra-glass-shadow); }
+        [data-theme="light"] .search-bar:hover { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--ultra-glass-shadow); }
+        .search-bar:focus-within { background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 0 0 2px rgba(124, 158, 255, 0.5), var(--glass-shadow); border-color: transparent; }
+        [data-theme="light"] .search-bar:focus-within { background: #fff; }
+        .search-bar i { color: var(--text-muted); font-size: 18px; margin-left: 4px; }
+        .search-bar input { background: transparent; border: none; outline: none; margin-left: 12px; width: 100%; font-size: 14px; color: var(--text-dark); font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+        .header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+        .icon-btn { background-color: var(--icon-bg); width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-dark); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 18px;}
+        .icon-btn:hover { background-color: var(--hover-bg); transform: scale(1.06); }
+        .profile-section { display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 20px; border-radius: 40px; cursor: pointer; background-color: var(--icon-bg); transition: all 0.2s ease; }
+        .profile-section:hover { background-color: var(--hover-bg); transform: scale(1.02); }
+        .date-info-flat { font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; letter-spacing: 0.3px; }
+        .profile-pic { width: 34px; height: 34px; background: linear-gradient(135deg, #E2E2E2, #CFCFCF); border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+        main { display: flex; flex: 1; padding: 0 40px 20px 40px; gap: 50px; align-items: stretch; overflow: hidden; }
+        .sidebar-container { width: 250px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;}
+        .sidebar { width: 100%; border-radius: 28px; padding: 24px 16px; transition: all 0.6s var(--spring-easing); overflow-y: auto; }
+        .sidebar-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px; margin-bottom: 12px; margin-top: 5px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text-gray); font-weight: 500; font-size: 14px; margin-bottom: 6px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item i { width: 20px; text-align: center; font-size: 20px; transition: transform 0.2s; }
+        .nav-item.active { background-color: var(--icon-bg); color: var(--brand-accent); font-weight: 600; box-shadow: var(--glass-shadow); }
+        .nav-item:hover:not(.active) { background-color: var(--hover-bg); color: var(--text-dark); }
+        .hidden-menu-items { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.6s var(--spring-easing); }
+        .sidebar.expanded .hidden-menu-items { max-height: 500px; opacity: 1; margin-top: 6px; }
+        .expand-toggle { cursor: pointer; color: var(--brand-accent); }
+        .sidebar.expanded .expand-toggle i { transform: rotate(180deg); }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 12px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; align-self: flex-start; }
+        .back-btn span, .back-btn i { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; font-size: 14px; }
+        .back-btn:hover { background: var(--hover-bg); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .dashboard-wrapper { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 15px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 40px; scroll-behavior: smooth;}
+        .hero-banner { position: relative; width: 100%; min-height: 320px; flex-shrink: 0; border-radius: 32px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 45px 50px; box-shadow: 0 20px 40px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.15); }
+        [data-theme="light"] .hero-banner { box-shadow: 0 15px 35px rgba(0,0,0,0.05), inset 0 0 0 1px rgba(0,0,0,0.05); }
+        .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(15, 17, 21, 0.95) 0%, rgba(15, 17, 21, 0.5) 50%, transparent 100%), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1600&auto=format&fit=crop') center/cover; z-index: 0; transition: transform 8s ease-out; }
+        [data-theme="light"] .hero-bg { background: linear-gradient(to right, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 60%, transparent 100%), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1600&auto=format&fit=crop') center/cover; }
+        .hero-banner:hover .hero-bg { transform: scale(1.05); }
+        .hero-content { position: relative; z-index: 1; max-width: 550px; }
+        .hero-tag { display: inline-block; background: rgba(124, 158, 255, 0.2); color: var(--brand-accent); padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(124, 158, 255, 0.4); }
+        .hero-title { font-size: 38px; font-weight: 800; color: #fff; margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.1; }
+        [data-theme="light"] .hero-title { color: #000; }
+        .hero-desc { font-size: 16px; color: rgba(255,255,255,0.85); line-height: 1.5; margin-bottom: 24px; }
+        [data-theme="light"] .hero-desc { color: rgba(0,0,0,0.75); }
+        .hero-btn { background: #fff; color: #000; border: none; padding: 14px 28px; border-radius: 40px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.3s var(--spring-bounce); display: inline-flex; align-items: center; gap: 8px; }
+        [data-theme="light"] .hero-btn { background: #000; color: #fff; }
+        .hero-btn:hover { transform: scale(1.05); box-shadow: 0 10px 25px rgba(255,255,255,0.2); }
+        [data-theme="light"] .hero-btn:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .filter-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 15px; flex-shrink: 0; }
+        .filter-pill { white-space: nowrap; padding: 14px 24px; border-radius: 30px; font-size: 14px; font-weight: 500; color: var(--text-dark); cursor: pointer; transition: all 0.3s var(--spring-easing); background: var(--icon-bg); box-shadow: var(--glass-shadow); }
+        .filter-pill:hover { background: var(--hover-bg); transform: translateY(-2px); }
+        .filter-pill.active { background: var(--text-dark); color: var(--bg-base); box-shadow: 0 8px 20px rgba(0,0,0,0.2); font-weight: 600; }
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; padding: 0 5px; flex-shrink: 0;}
+        .section-title { font-size: 24px; font-weight: 700; color: var(--text-dark); letter-spacing: -0.3px; }
+        .section-link { font-size: 15px; font-weight: 500; color: var(--brand-accent); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: 0.2s;}
+        .section-link:hover { gap: 10px; }
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; flex-shrink: 0; }
+        .vid-card { position: relative; border-radius: 24px; overflow: hidden; background: var(--ultra-glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); box-shadow: var(--glass-shadow); transition: all 0.4s var(--spring-easing); cursor: pointer; display: flex; flex-direction: column; }
+        .vid-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.3); }
+        [data-theme="dark"] .vid-card:hover { box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.2); }
+        .vid-thumb-wrapper { position: relative; width: 100%; aspect-ratio: 4/5; overflow: hidden; border-radius: 20px 20px 0 0;}
+        .vid-thumb { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--spring-easing); }
+        .vid-card:hover .vid-thumb { transform: scale(1.05); }
+        .vid-overlay-play { position: absolute; inset: 0; background: rgba(0,0,0,0.2); display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; }
+        .vid-card:hover .vid-overlay-play { opacity: 1; }
+        .play-circle { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.3); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; color: #fff; font-size: 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transform: scale(0.8); transition: transform 0.4s var(--spring-bounce); }
+        .vid-card:hover .play-circle { transform: scale(1); }
+        .vid-duration { position: absolute; bottom: 12px; right: 12px; background: rgba(0,0,0,0.6); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; backdrop-filter: blur(5px); }
+        .vid-match { position: absolute; top: 12px; left: 12px; background: var(--brand-gradient); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px; box-shadow: 0 4px 10px rgba(124, 158, 255, 0.4); }
+        .vid-info { padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: space-between;}
+        .vid-title { font-size: 16px; font-weight: 600; color: var(--text-dark); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .vid-meta { display: flex; align-items: center; justify-content: space-between; }
+        .vid-creator { display: flex; align-items: center; gap: 8px; }
+        .vid-creator-pic { width: 26px; height: 26px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid rgba(161,161,166,0.3);}
+        .vid-creator-name { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+        .vid-views { font-size: 13px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 4px;}
+        .creators-row { display: flex; gap: 24px; overflow-x: auto; padding-bottom: 20px; flex-shrink: 0;}
+        .creator-card { min-width: 150px; padding: 24px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; background: var(--ultra-glass-bg); box-shadow: var(--glass-shadow); cursor: pointer; transition: 0.3s var(--spring-easing); text-align: center; }
+        .creator-card:hover { transform: translateY(-6px); background: var(--icon-bg); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .creator-avatar-wrap { width: 80px; height: 80px; border-radius: 50%; padding: 4px; background: var(--brand-gradient); margin-bottom: 5px;}
+        .creator-avatar { width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; border: 3px solid var(--bg-base); }
+        .c-name { font-size: 15px; font-weight: 600; color: var(--text-dark); letter-spacing: -0.2px;}
+        .c-subject { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Edu<span class="brand-text">S</span><span class="brand-text kern-h">h</span><i class="ph-fill ph-play-circle play-o brand-text"></i><span class="brand-text kern-r">r</span><span class="brand-text kern-ts">ts</span></div>
+        <div class="search-container">
+            <div class="search-bar ultra-glass">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Szukaj pojęć, lekcji, tagów...">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn glass-panel" onclick="toggleTheme()" id="themeBtn"><i class="ph ph-sun"></i></button>
+            <button class="icon-btn glass-panel"><i class="ph ph-bell"></i></button>
+            <div class="profile-section glass-panel" onclick="window.location.href='profil.html'">
+                <div class="date-info-flat" id="live-clock">-- -- ----, --:--</div>
+                <div class="profile-pic"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="sidebar-container">
+            <aside class="sidebar ultra-glass" id="sidebarMenu">
+                <div class="sidebar-title">Menu</div>
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a> 
+                <a href="polecane.html" class="nav-item active"><i class="ph-fill ph-fire"></i> Polecane</a>
+                <a href="kategorie.html" class="nav-item"><i class="ph ph-shapes"></i> Kategorie</a>
+                
+                <div class="hidden-menu-items">
+                    <a href="ulubione.html" class="nav-item"><i class="ph ph-heart"></i> Ulubione</a>
+                    <a href="live.html" class="nav-item"><i class="ph ph-broadcast"></i> Live</a>
+                    <a href="historia.html" class="nav-item"><i class="ph ph-clock-counter-clockwise"></i> Historia</a>
+                    <a href="profil.html" class="nav-item"><i class="ph ph-user"></i> Profil</a>
+                    <a href="ustawienia.html" class="nav-item"><i class="ph ph-gear"></i> Ustawienia</a>
+                </div>
+                <a href="javascript:void(0)" class="nav-item expand-toggle" onclick="toggleMenu()"><i class="ph ph-caret-down"></i> <span id="expandText">Rozwiń</span></a>
+            </aside>
+            <a href="index.html" class="back-btn glass-panel"><i class="ph ph-sign-out"></i><span>Back to Edunity</span></a>
+        </div>
+
+        <div class="dashboard-wrapper">
+            
+            <div class="hero-banner">
+                <div class="hero-bg"></div>
+                <div class="hero-content">
+                    <div class="hero-tag"><i class="ph-fill ph-star" style="margin-right:6px;"></i> Temat Tygodnia</div>
+                    <h1 class="hero-title">Zrozumieć Kosmos. Od Wielkiego Wybuchu do Czarnych Dziur.</h1>
+                    <p class="hero-desc">Zanurz się w serii 10 krótkich lekcji, które wyjaśniają największe tajemnice wszechświata. Przygotowane przez astrofizyków.</p>
+                    
+                    <button class="hero-btn" onclick="window.location.href='tiktokseria.html'"><i class="ph-fill ph-play-circle" style="font-size: 20px;"></i> Oglądaj serię</button>
+                </div>
+            </div>
+
+            <div class="filter-scroll">
+                <div class="filter-pill active">Wszystko dla Ciebie</div>
+                <div class="filter-pill">🧬 Biologia (Matura)</div>
+                <div class="filter-pill">📐 Matematyka Wyższa</div>
+                <div class="filter-pill">🇬🇧 Angielski C1</div>
+                <div class="filter-pill">🧪 Chemia Organiczna</div>
+                <div class="filter-pill">💻 Programowanie Python</div>
+                <div class="filter-pill">🧠 Psychologia</div>
+            </div>
+
+            <section>
+                <div class="section-header">
+                    <h2 class="section-title">Odkryj nową wiedzę</h2>
+                    <a href="#" class="section-link">Pokaż wszystko <i class="ph ph-arrow-right"></i></a>
+                </div>
+                <div class="video-grid">
+                    
+                    <div class="vid-card" onclick="window.location.href='polecanetiktok.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80" class="vid-thumb" alt="Wideo">
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">0:58</div>
+                            <div class="vid-match">Część 2/5</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Jak działa fotosynteza w nocy? Cykl Calvina.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@BioMaster_Edu</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 14k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" onclick="window.location.href='polecanetiktok.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=600&q=80" class="vid-thumb" alt="Wideo">
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">1:15</div>
+                            <div class="vid-match">98% dopasowania</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Krótka historia mechaniki kwantowej - Paradoks Kota.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Fizyka_Pro</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 85k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" onclick="window.location.href='polecanetiktok.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=600&q=80" class="vid-thumb" alt="Wideo">
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">0:45</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Trygonometria w 45 sekund. Jak zapamiętać sinus i cosinus?</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Matma_Easy</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 210k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" onclick="window.location.href='polecanetiktok.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1546410531-bea4edad646a?auto=format&fit=crop&w=600&q=80" class="vid-thumb" alt="Wideo">
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">1:30</div>
+                            <div class="vid-match">Trendy</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Najczęstsze błędy na maturze z Języka Polskiego.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Polonista_Jan</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 45k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section>
+                <div class="section-header">
+                    <h2 class="section-title">Najlepsi Edukatorzy</h2>
+                    <a href="#" class="section-link">Zobacz ranking <i class="ph ph-arrow-right"></i></a>
+                </div>
+                <div class="creators-row">
+                    <div class="creator-card">
+                        <div class="creator-avatar-wrap"><div class="creator-avatar" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80');"></div></div>
+                        <div>
+                            <div class="c-name">Anna Kowalska</div>
+                            <div class="c-subject">Fizyka & Astro</div>
+                        </div>
+                    </div>
+                    <div class="creator-card">
+                        <div class="creator-avatar-wrap"><div class="creator-avatar" style="background-image: url('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&q=80');"></div></div>
+                        <div>
+                            <div class="c-name">Dawid Nowak</div>
+                            <div class="c-subject">Matematyka</div>
+                        </div>
+                    </div>
+                    <div class="creator-card">
+                        <div class="creator-avatar-wrap"><div class="creator-avatar" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80');"></div></div>
+                        <div>
+                            <div class="c-name">Kasia Study</div>
+                            <div class="c-subject">Chemia</div>
+                        </div>
+                    </div>
+                    <div class="creator-card">
+                        <div class="creator-avatar-wrap"><div class="creator-avatar" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=150&q=80');"></div></div>
+                        <div>
+                            <div class="c-name">Michał Wis</div>
+                            <div class="c-subject">J. Polski</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const textSpan = document.getElementById('expandText');
+            sidebar.classList.toggle('expanded');
+            textSpan.textContent = sidebar.classList.contains('expanded') ? "Zwiń" : "Rozwiń";
+        }
+        function updateClock() {
+            const now = new Date();
+            const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+            document.getElementById('live-clock').textContent = `${now.getDate()} ${months[now.getMonth()]}, ${days[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        // --- ZMIANA: Dodany automatyczny motyw czasowy ---
+        function applyTimeTheme() {
+            const hour = new Date().getHours();
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+
+            // Od 5:00 do 17:59 jest dzień. Od 18:00 do 4:59 jest noc.
+            const isDaytime = hour >= 5 && hour < 18;
+            const targetTheme = isDaytime ? 'light' : 'dark';
+
+            // Zmieniamy tryb tylko wtedy, gdy różni się od docelowego
+            if (htmlEl.getAttribute('data-theme') !== targetTheme) {
+                htmlEl.setAttribute('data-theme', targetTheme);
+
+                // Aktualizacja ikonki słońce/księżyc
+                if (targetTheme === 'light') {
+                    if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon');
+                } else {
+                    if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun');
+                }
+            }
+        }
+
+        // 1. Sprawdź czas i ustaw motyw od razu podczas ładowania strony
+        applyTimeTheme();
+
+        // 2. Sprawdzaj czas co minutę
+        setInterval(applyTimeTheme, 60000);
+
+        // 3. Po całkowitym załadowaniu strony zaktualizuj też ikonki
+        document.addEventListener('DOMContentLoaded', applyTimeTheme);
+
+        // 4. Przycisk ręczny nadal działa (dla osób, które chcą zmienić motyw na chwilę)
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            
+            if (htmlEl.getAttribute('data-theme') === 'light') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun'); 
+            } else {
+                htmlEl.setAttribute('data-theme', 'light');
+                if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon'); 
+            }
+        }
+        
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', function() {
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

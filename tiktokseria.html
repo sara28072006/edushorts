@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShorts - Seria: Kosmos</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ZMIENNE --- */
+        :root {
+            --bg-base: #F0F0F5; --text-dark: #1D1D1F; --text-gray: #86868B; --text-muted: #A1A1A6; --logo-base: #1E293B; 
+            
+            --glass-bg: rgba(255, 255, 255, 0.15); 
+            --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.08); 
+            --ultra-glass-bg: rgba(255, 255, 255, 0.05); 
+            --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 40px rgba(0, 0, 0, 0.05);
+            
+            --icon-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(255, 255, 255, 0.9); --brand-accent: #7C9EFF;
+            --brand-gradient: linear-gradient(135deg, var(--brand-accent), #8B5CF6);
+            --success-color: #34C759; --error-color: #FF3B30;
+
+            --spring-easing: cubic-bezier(0.32, 0.72, 0, 1);
+            --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0F1115; --text-dark: #F5F5F7; --text-gray: #A1A1A6; --text-muted: #6E6E73; --logo-base: #C1C1C5; 
+            --glass-bg: rgba(30, 30, 32, 0.4); 
+            --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 12px 40px rgba(0, 0, 0, 0.5); 
+            --ultra-glass-bg: rgba(15, 15, 18, 0.3); 
+            --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+            --icon-bg: rgba(255, 255, 255, 0.08); --hover-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        ::-webkit-scrollbar { width: 0px; height: 0px; display: none; }
+        
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', sans-serif; 
+            -webkit-font-smoothing: antialiased; 
+            -moz-osx-font-smoothing: grayscale; 
+            scrollbar-width: none; 
+        }
+        
+        body { background-color: var(--bg-base); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.04; z-index: 100; pointer-events: none; }
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.8; animation: float 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1); }
+        .blob-1 { width: 45vw; height: 45vw; background: rgba(124, 158, 255, 0.15); top: -10%; left: -5%; }
+        .blob-2 { width: 40vw; height: 40vw; background: rgba(139, 92, 246, 0.15); bottom: -10%; right: 10%; animation-delay: -5s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(4%, 6%) scale(1.05); } }
+
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(60px) saturate(180%); -webkit-backdrop-filter: blur(60px) saturate(180%); border: none; box-shadow: var(--glass-shadow); }
+        .ultra-glass { background: var(--ultra-glass-bg); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border: none; box-shadow: var(--ultra-glass-shadow); }
+
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; height: 100px; z-index: 10; }
+        .logo { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; width: 250px; color: var(--logo-base); transition: color 0.5s ease; display: flex; align-items: center; }
+        .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .kern-h { margin-left: -1.5px; margin-right: -2px; } 
+        .play-o { font-size: 0.75em; margin: 0 -3px 0 -2px; display: inline-block; padding: 2px; vertical-align: baseline; transform: translateY(4px); }
+        .kern-r { margin-left: -1px; }
+        .kern-ts { margin-left: 1px; } 
+
+        .search-container { flex: 1; display: flex; justify-content: center; }
+        .search-bar { border-radius: 16px; padding: 10px 20px; width: 580px; max-width: 100%; display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text; }
+        .search-bar:hover { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 25px rgba(255, 255, 255, 0.1), var(--ultra-glass-shadow); }
+        [data-theme="light"] .search-bar:hover { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--ultra-glass-shadow); }
+        .search-bar:focus-within { background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 0 0 2px rgba(124, 158, 255, 0.5), var(--glass-shadow); border-color: transparent; }
+        [data-theme="light"] .search-bar:focus-within { background: #fff; }
+        .search-bar i { color: var(--text-muted); font-size: 18px; margin-left: 4px; }
+        .search-bar input { background: transparent; border: none; outline: none; margin-left: 12px; width: 100%; font-size: 14px; color: var(--text-dark); font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+        .header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+        .icon-btn { background-color: var(--icon-bg); width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-dark); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 18px;}
+        .icon-btn:hover { background-color: var(--hover-bg); transform: scale(1.06); }
+        .profile-section { display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 20px; border-radius: 40px; cursor: pointer; background-color: var(--icon-bg); transition: all 0.2s ease; }
+        .profile-section:hover { background-color: var(--hover-bg); transform: scale(1.02); }
+        .date-info-flat { font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; letter-spacing: 0.3px; }
+        .profile-pic { width: 34px; height: 34px; background: linear-gradient(135deg, #E2E2E2, #CFCFCF); border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+
+        /* --- SIDEBAR --- */
+        main { display: flex; flex: 1; padding: 0 40px 20px 40px; gap: 40px; justify-content: space-between; align-items: stretch; }
+        .sidebar-container { width: 250px; display: flex; flex-direction: column; justify-content: space-between; }
+        .sidebar { width: 100%; border-radius: 28px; padding: 24px 16px; transition: all 0.6s var(--spring-easing); overflow-y: auto; }
+        .sidebar-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px; margin-bottom: 12px; margin-top: 5px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text-gray); font-weight: 500; font-size: 14px; margin-bottom: 6px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item i { width: 20px; text-align: center; font-size: 20px; transition: transform 0.2s; }
+        
+        .nav-item.active { background-color: var(--icon-bg); color: var(--brand-accent); font-weight: 600; box-shadow: var(--glass-shadow); }
+        .nav-item:hover:not(.active) { background-color: var(--hover-bg); color: var(--text-dark); }
+        
+        .hidden-menu-items { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.6s var(--spring-easing); }
+        .sidebar.expanded .hidden-menu-items { max-height: 500px; opacity: 1; margin-top: 6px; }
+        .expand-toggle { cursor: pointer; color: var(--brand-accent); }
+        .sidebar.expanded .expand-toggle i { transform: rotate(180deg); }
+
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 12px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; align-self: flex-start; }
+        .back-btn span, .back-btn i { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; font-size: 14px; }
+        .back-btn:hover { background: var(--hover-bg); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .back-btn i { transition: transform 0.3s; }
+        .back-btn:hover i { transform: translateX(-3px); } 
+
+        /* --- EDU SHORTS CORE (CENTER) --- */
+        .center-content { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; gap: 20px; }
+        
+        .video-app-wrapper {
+            position: relative; border-radius: 40px; 
+            width: 340px; height: 82vh; max-height: 850px; background: #000; overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.15);
+            transition: all 0.6s var(--spring-easing);
+        }
+        
+        .video-background {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.4) 70%, rgba(0,0,0,0.9) 100%), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=800') center/cover;
+            transition: filter 0.6s var(--spring-easing), transform 0.6s var(--spring-easing);
+        }
+
+        .series-badge {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.4), rgba(139, 92, 246, 0.4));
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            z-index: 15;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            white-space: nowrap;
+        }
+        
+        .video-progress-container { position: absolute; bottom: 8px; left: 16px; right: 16px; height: 3px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; overflow: hidden; z-index: 10; }
+        .video-progress-fill { height: 100%; width: 15%; background: var(--brand-gradient); box-shadow: 0 0 8px var(--brand-accent); border-radius: 2px; }
+
+        .video-overlay-text { position: absolute; left: 0; bottom: 15px; right: 65px; padding: 20px; z-index: 5; display: flex; flex-direction: column; gap: 6px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); transition: opacity 0.3s ease; }
+        .profile-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; letter-spacing: -0.2px;}
+        .video-desc { font-size: 14px; line-height: 1.35; opacity: 0.9; }
+        .hashtags { font-size: 13px; font-weight: 600; margin-top: 4px; }
+        .hashtags span { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-right: 4px; }
+
+        .video-action-bar { position: absolute; right: 10px; bottom: 30px; display: flex; flex-direction: column; gap: 18px; z-index: 10; align-items: center; transition: opacity 0.3s ease; }
+        .creator-pic-wrapper { position: relative; width: 44px; height: 44px; border-radius: 50%; padding: 2px; background: var(--brand-gradient); margin-bottom: 8px; cursor: pointer; }
+        .creator-pic { width: 100%; height: 100%; border-radius: 50%; background: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150') center/cover; border: 2px solid #000; }
+        .follow-plus { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); background: #FF4B4B; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; border: 2px solid #000; }
+
+        .action-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; user-select: none;}
+        .video-btn { width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); color: #fff; font-size: 20px; display: flex; justify-content: center; align-items: center; transition: all 0.2s var(--spring-bounce); }
+        .action-item:hover .video-btn { background: rgba(255, 255, 255, 0.3); transform: scale(1.1); }
+        .action-count { color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+        .video-btn.btn-like i { transition: color 0.3s, transform 0.3s var(--spring-bounce); }
+        .action-item.liked .video-btn { background: rgba(255, 75, 75, 0.1); box-shadow: inset 0 0 0 1px #FF4B4B; }
+        .action-item.liked .video-btn i { color: #FF4B4B; transform: scale(1.2); filter: drop-shadow(0 0 8px rgba(255, 75, 75, 0.6)); }
+        
+        .learning-pulse-btn { background: var(--brand-gradient); box-shadow: 0 5px 15px rgba(124, 158, 255, 0.4), inset 0 0 0 1px rgba(255,255,255,0.4); animation: pulse-ring 2s infinite; }
+        @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(124, 158, 255, 0.5), inset 0 0 0 1px rgba(255,255,255,0.4); } 70% { box-shadow: 0 0 0 12px rgba(124, 158, 255, 0), inset 0 0 0 1px rgba(255,255,255,0.4); } 100% { box-shadow: 0 0 0 0 rgba(124, 158, 255, 0), inset 0 0 0 1px rgba(255,255,255,0.4); } }
+
+        /* --- BOTTOM SHEETS --- */
+        .bottom-sheet {
+            position: absolute; bottom: 0; left: 0; right: 0; background: rgba(25, 25, 30, 0.75);
+            backdrop-filter: blur(60px) saturate(200%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); border-radius: 36px 36px 0 0;
+            z-index: 20; display: flex; flex-direction: column; transform: translateY(105%); opacity: 0; transition: transform 0.6s var(--spring-easing), opacity 0.6s var(--spring-easing);
+        }
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 15px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sheet-title { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: -0.2px; }
+        .close-sheet-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: #fff; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-size: 16px; }
+        .close-sheet-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+        .video-app-wrapper.comments-active .comments-sheet, .video-app-wrapper.share-active .share-sheet { transform: translateY(0); opacity: 1; }
+        .video-app-wrapper.comments-active .video-background, .video-app-wrapper.share-active .video-background { filter: blur(15px) brightness(0.3); transform: scale(1.03); }
+        .video-app-wrapper.comments-active .video-overlay-text, .video-app-wrapper.comments-active .video-action-bar, .video-app-wrapper.share-active .video-overlay-text, .video-app-wrapper.share-active .video-action-bar { opacity: 0; pointer-events: none; }
+        .video-app-wrapper.comments-active .series-badge, .video-app-wrapper.share-active .series-badge { opacity: 0; pointer-events: none; }
+
+        /* COMMENTS UI */
+        .comments-sheet { height: 70%; }
+        .comments-list { flex: 1; overflow-y: auto; padding: 15px 20px; display: flex; flex-direction: column; gap: 20px; }
+        .comment-item { display: flex; align-items: flex-start; gap: 12px; }
+        .comment-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.1); }
+        .comment-content { flex: 1; }
+        .comment-author { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9); margin-bottom: 2px; display: flex; align-items: center; gap: 6px;}
+        .comment-time { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+        .comment-text { font-size: 14px; color: #fff; line-height: 1.4; margin-bottom: 4px;}
+        .comment-reply { font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+        .comment-like { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-muted); font-size: 16px; cursor: pointer; padding-top: 5px; transition: 0.2s; }
+        .comment-like span { font-size: 11px; }
+        .comment-input-area { padding: 15px 20px 25px 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.2); }
+        .input-pill { flex: 1; display: flex; align-items: center; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 40px; padding: 6px 6px 6px 16px; }
+        .input-pill input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 14px; }
+        .input-pill input::placeholder { color: var(--text-muted); }
+        .send-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,0.15); color: var(--text-muted); display: flex; justify-content: center; align-items: center; cursor: default; font-size: 16px; transition: all 0.3s ease; }
+        .send-btn.active { background: var(--brand-gradient); color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(124, 158, 255, 0.4); }
+        .send-btn.active:hover { transform: scale(1.05); }
+
+        /* SHARE UI */
+        .share-sheet { height: auto; padding-bottom: 20px; }
+        .share-view-wrapper { position: relative; width: 100%; overflow: hidden; }
+        .share-view { width: 100%; transition: transform 0.4s ease, opacity 0.4s ease; }
+        .share-scroll-area { padding: 20px 0 10px 0; }
+        .share-row { display: flex; gap: 18px; padding: 0 24px 15px 24px; overflow-x: auto; scrollbar-width: none; }
+        .share-item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 55px; cursor: pointer; }
+        .share-icon { width: 46px; height: 46px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; color: #fff; transition: 0.2s; }
+        .share-label { font-size: 11px; font-weight: 500; color: #fff; text-align: center; }
+        .share-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 5px 24px 15px 24px; }
+        .icon-gray { background: rgba(255,255,255,0.15); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+        .contacts-list-area { max-height: 350px; overflow-y: auto; padding: 10px 24px 20px 24px; }
+        .contact-item { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .contact-avatar { width: 42px; height: 42px; border-radius: 50%; background-size: cover; background-position: center; }
+        .contact-info { flex: 1; display: flex; flex-direction: column; }
+        .contact-name { font-size: 14px; font-weight: 600; color: #fff; }
+        .contact-handle { font-size: 12px; color: var(--text-muted); }
+        .send-to-btn { background: var(--brand-gradient); color: #fff; border: none; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .send-to-btn.sent { background: rgba(255,255,255,0.1); color: var(--text-muted); pointer-events: none; }
+        #shareEduChatView { display: none; opacity: 0; }
+
+        /* --- SMART LEARNING HUB --- */
+        .learning-sidebar { width: 0; height: 82vh; max-height: 850px; border-radius: 40px; overflow: hidden; opacity: 0; transform: translateX(-20px); transition: all 0.6s var(--spring-easing); display: flex; flex-direction: column; }
+        .center-content.hub-active .learning-sidebar { width: 340px; opacity: 1; transform: translateX(0); padding: 24px; }
+        
+        .hub-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .hub-title { font-size: 16px; font-weight: 600; color: var(--text-dark); display: flex; align-items: center; gap: 8px; letter-spacing: -0.2px; }
+        .close-hub-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--icon-bg); color: var(--text-dark); cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; box-shadow: var(--glass-shadow); font-size: 16px;}
+        .close-hub-btn:hover { background: var(--hover-bg); transform: scale(1.1); }
+        #hubMainView { display: flex; flex-direction: column; gap: 10px; transition: 0.3s; }
+        
+        .hub-item { 
+            display: flex; flex-direction: column; padding: 14px 18px; border-radius: 16px; 
+            background: var(--icon-bg); color: var(--text-dark); font-size: 14px; font-weight: 500; 
+            cursor: pointer; transition: 0.3s cubic-bezier(0.32, 0.72, 0, 1); box-shadow: var(--glass-shadow); 
+            overflow: hidden; 
+        }
+        .hub-item-row { display: flex; align-items: center; gap: 14px; width: 100%; }
+        .hub-item-row i { width: 24px; text-align: center; font-size: 20px; color: var(--brand-accent); }
+        
+        .hub-item:hover { background: rgba(255, 255, 255, 0.95); color: #000; transform: scale(0.98); }
+        [data-theme="light"] .hub-item:hover { background: #fff; }
+
+        .hub-item.selected { background: rgba(255, 255, 255, 0.95); color: #000; }
+        [data-theme="light"] .hub-item.selected { background: #fff; }
+
+        .hub-extra-info {
+            max-height: 0; opacity: 0; font-size: 11px; color: var(--text-muted); 
+            padding-left: 38px; margin-top: 0; transition: all 0.3s ease; line-height: 1.4;
+        }
+        
+        .hub-item:hover .hub-extra-info,
+        .hub-item.selected .hub-extra-info {
+            max-height: 50px; opacity: 1; margin-top: 8px; color: #555; 
+        }
+
+        .change-btn {
+            background: rgba(0,0,0,0.1); border: none; border-radius: 10px; padding: 4px 8px; 
+            font-size: 10px; font-weight: 700; cursor: pointer; margin-left: 8px; color: inherit; transition: 0.2s;
+        }
+        .change-btn:hover { background: var(--brand-gradient); color: #fff; transform: scale(1.05); }
+
+        /* WIDOK: EDU NOTES */
+        #hubNotesView { display: none; flex-direction: column; height: 100%; opacity: 0; transition: 0.3s; }
+        .back-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .back-header:hover { color: var(--brand-accent); }
+        .ai-notes-box { display: flex; justify-content: space-between; align-items: center; background: rgba(124, 158, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(124, 158, 255, 0.3); padding: 12px 16px; border-radius: 16px; margin-bottom: 15px; }
+        .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0;}
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(161, 161, 166, 0.3); transition: .4s; border-radius: 24px; }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s var(--spring-bounce); border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        input:checked + .toggle-slider { background-color: var(--brand-accent); }
+        input:checked + .toggle-slider:before { transform: translateX(20px); }
+        .ai-listening-indicator { display: none; align-items: center; gap: 8px; color: var(--brand-accent); font-size: 12px; font-weight: 600; margin-bottom: 10px;}
+        .ai-spinner { width: 14px; height: 14px; border: 2px solid rgba(124, 158, 255, 0.3); border-top-color: var(--brand-accent); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .notes-toolbar { display: flex; gap: 8px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(161,161,166,0.2); }
+        .format-btn { background: none; border: none; color: var(--text-gray); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-family: serif; font-size: 16px;}
+        .format-btn:hover { background: var(--hover-bg); color: var(--text-dark); }
+        .editor-area { flex-grow: 1; background: transparent; border: none; color: var(--text-dark); font-family: inherit; font-size: 14px; line-height: 1.6; resize: none; outline: none; padding-right: 5px; }
+        .editor-area::placeholder { color: var(--text-muted); }
+
+        /* WIDOK: SZYBKI QUIZ */
+        #hubQuizView { display: none; flex-direction: column; height: 100%; opacity: 0; transition: 0.3s; }
+        .quiz-progress { margin-bottom: 15px; }
+        .quiz-progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; margin-bottom: 6px;}
+        .quiz-progress-fill { height: 100%; background: var(--brand-gradient); transition: width 0.4s var(--spring-bounce); }
+        .quiz-progress-text { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+        .quiz-question { font-size: 14.5px; font-weight: 600; color: var(--text-dark); margin-bottom: 18px; line-height: 1.4; transition: opacity 0.3s; }
+        .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; transition: opacity 0.3s; }
+        .quiz-option { background: var(--icon-bg); box-shadow: var(--glass-shadow); color: var(--text-dark); padding: 12px 16px; border-radius: 14px; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .quiz-option:hover { background: var(--hover-bg); transform: scale(0.99); }
+        .quiz-option.selected { box-shadow: inset 0 0 0 2px var(--brand-accent); background: rgba(124, 158, 255, 0.15); }
+        .quiz-option.correct { box-shadow: inset 0 0 0 2px var(--success-color); background: rgba(52, 199, 89, 0.15); color: var(--success-color); }
+        .quiz-option.wrong { box-shadow: inset 0 0 0 2px var(--error-color); background: rgba(255, 59, 48, 0.15); color: var(--error-color); }
+        .icon-state { font-size: 18px; }
+        
+        .quiz-check-btn { background: var(--brand-gradient); color: #fff; border: none; padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px rgba(124, 158, 255, 0.3); margin-top: auto; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .quiz-check-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124, 158, 255, 0.4); }
+        .quiz-check-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; background: var(--text-gray);}
+        .quiz-check-btn.secondary-btn { background: var(--icon-bg); color: var(--text-dark); box-shadow: var(--glass-shadow); }
+        .quiz-check-btn.secondary-btn:hover { background: var(--hover-bg); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+        #quizSummaryArea { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; opacity: 0; transition: opacity 0.4s; }
+        .quiz-score-circle { width: 75px; height: 75px; border-radius: 50%; background: rgba(124, 158, 255, 0.1); display: flex; justify-content: center; align-items: center; box-shadow: inset 0 0 0 2px var(--brand-accent); font-size: 24px; font-weight: 700; color: var(--brand-accent); margin-bottom: 8px;}
+        .drawn-trophy-svg { width: 90px; height: 90px; filter: drop-shadow(0 15px 20px rgba(255, 171, 0, 0.2)); margin-bottom: 5px; animation: float-trophy 3s ease-in-out infinite alternate; }
+        @keyframes float-trophy { from { transform: translateY(0px); } to { transform: translateY(-8px); } }
+
+        .right-placeholder { width: 250px; display: flex; align-items: center; justify-content: flex-end; }
+        .scroll-arrows { display: flex; flex-direction: column; gap: 24px; padding-right: 20px; }
+        .scroll-arrows i { font-size: 24px; color: var(--text-dark); opacity: 0.25; cursor: pointer; transition: 0.4s; }
+        .scroll-arrows i:hover { opacity: 1; transform: scale(1.1); }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <header>
+        <div class="logo">Edu<span class="brand-text">S</span><span class="brand-text kern-h">h</span><i class="ph-fill ph-play-circle play-o brand-text"></i><span class="brand-text kern-r">r</span><span class="brand-text kern-ts">ts</span></div>
+        <div class="search-container">
+            <div class="search-bar ultra-glass">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Szukaj pojęć, lekcji, tagów...">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn glass-panel" onclick="toggleTheme()" id="themeBtn"><i class="ph ph-sun"></i></button>
+            <button class="icon-btn glass-panel"><i class="ph ph-bell"></i></button>
+            <div class="profile-section glass-panel">
+                <div class="date-info-flat" id="live-clock">-- -- ----, --:--</div>
+                <div class="profile-pic"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="sidebar-container">
+            <aside class="sidebar ultra-glass" id="sidebarMenu">
+                <div class="sidebar-title">Menu</div>
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a>
+                <a href="polecane.html" class="nav-item active"><i class="ph-fill ph-fire"></i> Polecane</a>
+                <a href="#" class="nav-item"><i class="ph ph-shapes"></i> Kategorie</a>
+                
+                <div class="hidden-menu-items">
+                    <a href="#" class="nav-item"><i class="ph ph-heart"></i> Ulubione</a>
+                    <a href="#" class="nav-item"><i class="ph ph-broadcast"></i> Live</a>
+                    <a href="#" class="nav-item"><i class="ph ph-clock-counter-clockwise"></i> Historia</a>
+                    <a href="#" class="nav-item"><i class="ph ph-user"></i> Profil</a>
+                    <a href="#" class="nav-item"><i class="ph ph-gear"></i> Ustawienia</a>
+                </div>
+                <a href="javascript:void(0)" class="nav-item expand-toggle" onclick="toggleMenu()"><i class="ph ph-caret-down"></i> <span id="expandText">Rozwiń</span></a>
+            </aside>
+            <a href="polecane.html" class="back-btn glass-panel"><i class="ph ph-arrow-left"></i><span>Wróć do Polecanych</span></a>
+        </div>
+
+        <div class="center-content" id="mainCenterArea">
+            
+            <div class="video-app-wrapper" id="videoApp">
+                <div class="video-background"></div>
+                
+                <div class="series-badge">
+                    <i class="ph-fill ph-fire" style="font-size: 14px;"></i>
+                    Seria Tygodniowa
+                </div>
+
+                <div class="video-progress-container"><div class="video-progress-fill"></div></div>
+                
+                <div class="video-overlay-text">
+                    <div class="profile-name">@Astro_Anna</div>
+                    <div class="video-desc">Zrozumieć Kosmos cz. 1: Wielki Wybuch. Skąd się wzięliśmy? 🌌✨</div>
+                    <div class="hashtags"><span>#kosmos</span> <span>#nauka</span> <span>#astrofizyka</span></div>
+                </div>
+
+                <div class="video-action-bar">
+                    <div class="creator-pic-wrapper">
+                        <div class="creator-pic" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150')"></div>
+                        <div class="follow-plus"><i class="ph ph-plus"></i></div>
+                    </div>
+                    <div class="action-item" id="likeBtnWrapper" onclick="toggleLike()"><div class="video-btn btn-like"><i class="ph-fill ph-heart"></i></div><span class="action-count" id="likeCount">142K</span></div>
+                    <div class="action-item" onclick="toggleComments()"><div class="video-btn"><i class="ph ph-chat-teardrop-dots"></i></div><span class="action-count">4,302</span></div>
+                    <div class="action-item" onclick="toggleShare()"><div class="video-btn"><i class="ph ph-share-fat"></i></div><span class="action-count">Share</span></div>
+                    <div class="action-item" style="margin-top: 10px;" onclick="toggleSmartHub()">
+                        <div class="video-btn learning-pulse-btn"><i class="ph ph-graduation-cap"></i></div>
+                        <span class="action-count brand-text" style="font-size: 11px;">Ucz się</span>
+                    </div>
+                </div>
+
+                <div class="bottom-sheet comments-sheet">
+                    <div class="sheet-header">
+                        <span class="sheet-title">Komentarze (4,302)</span>
+                        <button class="close-sheet-btn" onclick="toggleComments()"><i class="ph ph-x"></i></button>
+                    </div>
+                    <div class="comments-list">
+                        <div class="comment-item">
+                            <div class="comment-avatar" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80');"></div>
+                            <div class="comment-content">
+                                <div class="comment-author">@Michal_Fizyk <span class="comment-time">1 godz.</span></div>
+                                <div class="comment-text">Niesamowite tłumaczenie! W końcu zrozumiałem o co chodzi z tą rozszerzającą się przestrzenią 🚀</div>
+                                <div class="comment-reply">Odpowiedz</div>
+                            </div>
+                            <div class="comment-like"><i class="ph ph-heart"></i><span>521</span></div>
+                        </div>
+                        <div class="comment-item">
+                            <div class="comment-avatar" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80');"></div>
+                            <div class="comment-content">
+                                <div class="comment-author">@Kasia.Study <span class="comment-time">3 godz.</span></div>
+                                <div class="comment-text">Czy w następnym odcinku powiesz coś o promieniowaniu tła? 🙏</div>
+                                <div class="comment-reply">Odpowiedz</div>
+                            </div>
+                            <div class="comment-like"><i class="ph ph-heart"></i><span>189</span></div>
+                        </div>
+                    </div>
+                    <div class="comment-input-area">
+                        <div class="comment-avatar" style="background: linear-gradient(135deg, #E2E2E2, #CFCFCF);"></div>
+                        <div class="input-pill">
+                            <input type="text" id="commentInput" placeholder="Dodaj komentarz..." oninput="checkCommentInput()">
+                            <button class="send-btn" id="sendCommentBtn"><i class="ph ph-arrow-up"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bottom-sheet share-sheet">
+                    <div class="share-view-wrapper">
+                        <div id="shareMainView" class="share-view">
+                            <div class="sheet-header">
+                                <span class="sheet-title">Udostępnij do</span>
+                                <button class="close-sheet-btn" onclick="toggleShare()"><i class="ph ph-x"></i></button>
+                            </div>
+                            <div class="share-scroll-area">
+                                <div class="share-row">
+                                    <div class="share-item" onclick="openEduChatContacts()"><div class="share-icon" style="background: var(--brand-gradient); box-shadow: 0 4px 12px rgba(124, 158, 255, 0.4);"><i class="ph ph-paper-plane-tilt"></i></div><span class="share-label brand-text" style="font-weight: 700;">EduChat</span></div>
+                                    <div class="share-item"><div class="share-icon" style="background: #E1306C;"><i class="ph ph-instagram-logo"></i></div><span class="share-label">Instagram</span></div>
+                                    <div class="share-item"><div class="share-icon" style="background: #00B2FF;"><i class="ph-fill ph-messenger-logo"></i></div><span class="share-label">Messenger</span></div>
+                                    <div class="share-item"><div class="share-icon" style="background: #25D366;"><i class="ph ph-whatsapp-logo"></i></div><span class="share-label">WhatsApp</span></div>
+                                </div>
+                            </div>
+                            <div class="share-divider"></div>
+                            <div class="share-scroll-area" style="padding-top: 5px;">
+                                <div class="share-row">
+                                    <div class="share-item"><div class="share-icon icon-gray"><i class="ph ph-link"></i></div><span class="share-label">Kopiuj</span></div>
+                                    <div class="share-item"><div class="share-icon icon-gray"><i class="ph ph-bookmark-simple"></i></div><span class="share-label">Zapisz</span></div>
+                                    <div class="share-item"><div class="share-icon icon-gray"><i class="ph ph-download-simple"></i></div><span class="share-label">Pobierz</span></div>
+                                    <div class="share-item"><div class="share-icon icon-gray"><i class="ph ph-flag"></i></div><span class="share-label">Zgłoś</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="shareEduChatView" class="share-view">
+                            <div class="sheet-header">
+                                <button class="close-sheet-btn" onclick="backToShareMain()"><i class="ph ph-arrow-left"></i></button>
+                                <span class="sheet-title brand-text" style="display:flex; align-items:center; gap:6px;"><i class="ph ph-paper-plane-tilt"></i> EduChat</span>
+                                <button class="close-sheet-btn" onclick="toggleShare()"><i class="ph ph-x"></i></button>
+                            </div>
+                            <div class="contacts-list-area">
+                                <div class="input-pill" style="margin-bottom: 20px; padding: 10px 16px;"><i class="ph ph-magnifying-glass" style="color:var(--text-muted); margin-right: 8px;"></i><input type="text" placeholder="Szukaj znajomych..."></div>
+                                <div class="contact-item">
+                                    <div class="contact-avatar" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80');"></div>
+                                    <div class="contact-info"><div class="contact-name">Michał Wiśniewski</div><div class="contact-handle">@michal_wis</div></div>
+                                    <button class="send-to-btn" onclick="sendToUser(this)">Wyślij</button>
+                                </div>
+                                <div class="contact-item">
+                                    <div class="contact-avatar" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80');"></div>
+                                    <div class="contact-info"><div class="contact-name">Anna Kowalska</div><div class="contact-handle">@anna_k</div></div>
+                                    <button class="send-to-btn" onclick="sendToUser(this)">Wyślij</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="learning-sidebar ultra-glass">
+                <div class="hub-header">
+                    <div class="hub-title"><i class="ph-fill ph-graduation-cap" style="color:var(--brand-accent);"></i> Smart Learning Hub</div>
+                    <button class="close-hub-btn" onclick="toggleSmartHub()"><i class="ph ph-x"></i></button>
+                </div>
+                
+                <div id="hubMainView">
+                    <div class="hub-item">
+                        <div class="hub-item-row"><i class="ph ph-book-open"></i> Pokaż więcej o tym temacie</div>
+                    </div>
+                    <div class="hub-item" onclick="openView('hubQuizView')">
+                        <div class="hub-item-row"><i class="ph ph-clipboard-text"></i> Szybki Quiz (3 pytania)</div>
+                    </div>
+                    <div class="hub-item" onclick="openView('hubNotesView')">
+                        <div class="hub-item-row"><i class="ph ph-brain"></i> EduNotes (Zapisz myśli)</div>
+                    </div>
+                    
+                    <div class="hub-item" onclick="this.classList.toggle('selected')">
+                        <div class="hub-item-row">
+                            <i class="ph ph-arrows-clockwise"></i> <span>Powtórz za <span id="repeatDays">3</span> dni</span>
+                        </div>
+                        <div class="hub-extra-info" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>Ten short powróci do Ciebie za <span id="repeatDaysDesc">3</span> dni.</span>
+                            <button class="change-btn" onclick="changeRepetitionDays(event)">Zmień</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hubNotesView" style="display:none; flex-direction:column; height:100%; opacity:0; transition:0.3s;">
+                    <div class="back-header" onclick="closeView('hubNotesView')"><i class="ph ph-caret-left"></i> Wróć do opcji</div>
+                    <div class="ai-notes-box">
+                        <div>
+                            <div style="font-weight:600; font-size:13px; color:var(--text-dark); display:flex; align-items:center; gap:6px;">✨ Auto-Notatki AI</div>
+                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">AI spisze dla Ciebie wiedzę z wideo.</div>
+                        </div>
+                        <label class="toggle-switch"><input type="checkbox" id="aiNotesToggle" onchange="toggleAINotes(this)"><span class="toggle-slider"></span></label>
+                    </div>
+                    <div class="ai-listening-indicator" id="aiListening"><div class="ai-spinner"></div> Edu AI nasłuchuje...</div>
+                    <div class="notes-toolbar">
+                        <button class="format-btn"><b>B</b></button>
+                        <button class="format-btn"><i>I</i></button>
+                        <button class="format-btn"><u style="text-decoration:underline;">U</u></button>
+                        <button class="format-btn"><i class="ph ph-list-bullets" style="font-size: 18px;"></i></button>
+                    </div>
+                    <textarea class="editor-area" id="liveNotesArea" placeholder="Zacznij pisać lub pozwól działać AI..."></textarea>
+                </div>
+
+                <div id="hubQuizView">
+                    <div class="back-header" onclick="closeView('hubQuizView')"><i class="ph ph-caret-left"></i> Przerwij Quiz</div>
+                    <div id="quizActiveArea" style="display:flex; flex-direction:column; flex:1;">
+                        <div class="quiz-progress">
+                            <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressBar"></div></div>
+                            <div class="quiz-progress-text" id="quizProgressText">Pytanie 1 z 3</div>
+                        </div>
+                        <div class="quiz-question" id="quizQuestionText">Ładowanie...</div>
+                        <div class="quiz-options" id="quizOptionsContainer"></div>
+                        
+                        <div id="openAnswerFeedback" style="display:none; font-size: 13px; font-weight: 500; padding: 0 5px; margin-bottom: 10px;"></div>
+                        
+                        <button class="quiz-check-btn" id="checkQuizBtn" onclick="handleQuizButtonClick()" disabled>Sprawdź odpowiedź</button>
+                    </div>
+
+                    <div id="quizSummaryArea">
+                        <svg class="drawn-trophy-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="gold-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFD700" /><stop offset="100%" stop-color="#FF8C00" /></linearGradient>
+                                <linearGradient id="silver-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F8F9FA" /><stop offset="100%" stop-color="#D1D5DB" /></linearGradient>
+                            </defs>
+                            <path d="M35 85 L65 85 Q70 85 70 90 L70 95 L30 95 L30 90 Q30 85 35 85 Z" fill="url(#silver-gradient)" stroke="#E5E7EB" stroke-width="2"/>
+                            <path d="M42 70 L58 70 L55 85 L45 85 Z" fill="url(#gold-gradient)" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M25 25 C25 60 40 70 50 70 C60 70 75 60 75 25 Z" fill="url(#gold-gradient)" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M25 35 C35 40 65 40 75 35" stroke="#FFF7ED" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+                            <path d="M25 35 C10 35 10 50 28 55" stroke="url(#gold-gradient)" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <path d="M75 35 C90 35 90 50 72 55" stroke="url(#gold-gradient)" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <path d="M35 30 C35 50 45 60 50 60" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.4" fill="none"/>
+                            <path d="M20 15 L22 20 L27 22 L22 24 L20 29 L18 24 L13 22 L18 20 Z" fill="#FBBF24"/>
+                            <path d="M80 10 L81 14 L85 15 L81 16 L80 20 L79 16 L75 15 L79 14 Z" fill="#FBBF24" opacity="0.8"/>
+                        </svg>
+                        <div id="quizSummaryTitle" style="font-size: 18px; font-weight: 600; margin-top: 5px; color: var(--text-dark);">Świetna robota!</div>
+                        <div class="quiz-score-circle" id="finalScoreText">3/3</div>
+                        <div id="quizSummaryDesc" style="color: var(--text-muted); font-size: 13px; margin-bottom: 12px; max-width: 90%;">Zdobywasz nowe punkty wiedzy. Świetnie opanowałeś ten materiał!</div>
+                        <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+                            <button class="quiz-check-btn" style="margin-top:0; padding: 10px 12px; font-size: 12.5px;" onclick="window.location.href='polecane.html'">Więcej EduShorts w tym temacie</button>
+                            <button class="quiz-check-btn secondary-btn" onclick="closeView('hubQuizView')" style="margin-top:0; padding: 10px 12px; font-size: 12.5px;">Wróć do Huba</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="right-placeholder">
+            <div class="scroll-arrows">
+                <i class="ph ph-caret-up"></i>
+                <i class="ph ph-caret-down"></i>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleMenu() { document.getElementById('sidebarMenu').classList.toggle('expanded'); document.getElementById('expandText').textContent = document.getElementById('sidebarMenu').classList.contains('expanded') ? "Zwiń" : "Rozwiń"; }
+        function toggleSmartHub() { document.getElementById('mainCenterArea').classList.toggle('hub-active'); if(!document.getElementById('mainCenterArea').classList.contains('hub-active')) { setTimeout(() => { closeView('hubNotesView'); closeView('hubQuizView'); }, 300); } }
+        function toggleComments() { document.getElementById('mainCenterArea').classList.remove('hub-active'); document.getElementById('videoApp').classList.remove('share-active'); document.getElementById('videoApp').classList.toggle('comments-active'); }
+        function toggleShare() { document.getElementById('mainCenterArea').classList.remove('hub-active'); document.getElementById('videoApp').classList.remove('comments-active'); document.getElementById('videoApp').classList.toggle('share-active'); if(document.getElementById('videoApp').classList.contains('share-active')){ backToShareMain(); } }
+        function toggleLike() { document.getElementById('likeBtnWrapper').classList.toggle('liked'); document.getElementById('likeCount').textContent = document.getElementById('likeBtnWrapper').classList.contains('liked') ? "142.1K" : "142K"; }
+        function openEduChatContacts() { document.getElementById('shareMainView').style.display = 'none'; document.getElementById('shareMainView').style.opacity = '0'; const eduChatView = document.getElementById('shareEduChatView'); eduChatView.style.display = 'block'; setTimeout(() => { eduChatView.style.opacity = '1'; }, 10); }
+        function backToShareMain() { document.getElementById('shareEduChatView').style.display = 'none'; document.getElementById('shareEduChatView').style.opacity = '0'; const mainView = document.getElementById('shareMainView'); mainView.style.display = 'block'; setTimeout(() => { mainView.style.opacity = '1'; }, 10); }
+        function sendToUser(btn) { btn.textContent = "Wysłano"; btn.classList.add("sent"); }
+        function checkCommentInput() { const input = document.getElementById('commentInput'); const btn = document.getElementById('sendCommentBtn'); if (input.value.trim().length > 0) { btn.classList.add('active'); } else { btn.classList.remove('active'); } }
+        function openView(viewId) { document.getElementById('hubMainView').style.display = 'none'; document.getElementById(viewId).style.display = 'flex'; setTimeout(() => { document.getElementById(viewId).style.opacity = '1'; }, 50); if (viewId === 'hubQuizView') { initQuiz(); } }
+        function closeView(viewId) { document.getElementById(viewId).style.opacity = '0'; setTimeout(() => { document.getElementById(viewId).style.display = 'none'; document.getElementById('hubMainView').style.display = 'flex'; }, 300); if(viewId === 'hubNotesView') { document.getElementById('aiNotesToggle').checked = false; document.getElementById('aiListening').style.display = 'none'; clearTimeout(aiNoteTimeout); } }
+
+        function changeRepetitionDays(event) {
+            event.stopPropagation(); 
+            let days = prompt("Za ile dni chcesz powtórzyć ten materiał?", "3");
+            if (days !== null && !isNaN(days) && days > 0) {
+                document.getElementById('repeatDays').innerText = days;
+                document.getElementById('repeatDaysDesc').innerText = days;
+            }
+        }
+
+        // ZMIANA: Pytanie 3 to teraz pytanie OTWARTE
+        const quizData = [
+            { type: "choice", q: "Ile w przybliżeniu lat temu miał miejsce Wielki Wybuch?", opts: ["4 miliardy", "13.8 miliarda", "100 miliardów", "1 milion"], correct: 1 },
+            { type: "choice", q: "Która siła jest odpowiedzialna za to, że planety krążą wokół Słońca?", opts: ["Magnetyzm", "Grawitacja", "Siła silna", "Siła słaba"], correct: 1 },
+            { type: "open", q: "Jak nazywa się nasza galaktyka? (Wpisz 2 słowa)", correctAnswers: ["droga mleczna", "drogamleczna"] }
+        ];
+
+        let currentQuestionIndex = 0; let score = 0; let isAnswerChecked = false;
+
+        function initQuiz() { currentQuestionIndex = 0; score = 0; document.getElementById('quizActiveArea').style.display = 'flex'; document.getElementById('quizSummaryArea').style.display = 'none'; document.getElementById('quizSummaryArea').style.opacity = '0'; loadQuestion(currentQuestionIndex); }
+        
+        function loadQuestion(index) {
+            isAnswerChecked = false; 
+            const data = quizData[index];
+            document.getElementById('quizProgressBar').style.width = `${((index + 1) / quizData.length) * 100}%`; 
+            document.getElementById('quizProgressText').textContent = `Pytanie ${index + 1} z ${quizData.length}`;
+            document.getElementById('quizQuestionText').textContent = data.q;
+            
+            const container = document.getElementById('quizOptionsContainer');
+            const checkBtn = document.getElementById('checkQuizBtn');
+            const feedback = document.getElementById('openAnswerFeedback');
+            feedback.style.display = 'none';
+
+            if (data.type === "open") {
+                // Render pola tekstowego dla pytania otwartego
+                container.innerHTML = `
+                    <div class="input-pill" style="padding: 14px 16px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--icon-bg); margin-bottom: 5px;">
+                        <input type="text" id="openAnswerInput" placeholder="Wpisz swoją odpowiedź..." style="font-size: 14px; width: 100%;" oninput="checkOpenInput()">
+                    </div>
+                `;
+                checkBtn.disabled = true;
+            } else {
+                // Render klasycznych opcji wyboru
+                const letters = ['A', 'B', 'C', 'D'];
+                container.innerHTML = data.opts.map((opt, i) => `
+                    <div class="quiz-option" onclick="selectQuizOption(this)" data-correct="${i === data.correct}">
+                        <span>${letters[i]}. ${opt}</span>
+                        <i class="ph-fill ph-check-circle icon-state" style="display:none;"></i>
+                    </div>
+                `).join('');
+                checkBtn.disabled = true;
+            }
+            
+            checkBtn.innerHTML = "Sprawdź odpowiedź"; 
+            checkBtn.style.background = 'var(--text-gray)';
+        }
+
+        // Funkcja aktywująca przycisk sprawdzania po wpisaniu tekstu
+        function checkOpenInput() {
+            if(isAnswerChecked) return;
+            const input = document.getElementById('openAnswerInput');
+            const checkBtn = document.getElementById('checkQuizBtn');
+            if(input.value.trim().length > 0) {
+                checkBtn.disabled = false;
+                checkBtn.style.background = 'var(--brand-gradient)';
+            } else {
+                checkBtn.disabled = true;
+                checkBtn.style.background = 'var(--text-gray)';
+            }
+        }
+
+        function selectQuizOption(btn) { 
+            if (isAnswerChecked) return; 
+            document.querySelectorAll('.quiz-option').forEach(el => el.classList.remove('selected')); 
+            btn.classList.add('selected'); 
+            document.getElementById('checkQuizBtn').disabled = false; 
+            document.getElementById('checkQuizBtn').style.background = 'var(--brand-gradient)'; 
+        }
+
+        function handleQuizButtonClick() { 
+            if (isAnswerChecked) { 
+                currentQuestionIndex++; 
+                if (currentQuestionIndex < quizData.length) loadQuestion(currentQuestionIndex); 
+                else showQuizSummary(); 
+            } else {
+                checkCurrentAnswer(); 
+            }
+        }
+
+        function checkCurrentAnswer() {
+            isAnswerChecked = true;
+            const data = quizData[currentQuestionIndex];
+            const checkBtn = document.getElementById('checkQuizBtn');
+
+            if (data.type === "open") {
+                const inputWrap = document.querySelector('#quizOptionsContainer .input-pill');
+                const input = document.getElementById('openAnswerInput');
+                const feedback = document.getElementById('openAnswerFeedback');
+                const userVal = input.value.trim().toLowerCase();
+                
+                let isCorrect = data.correctAnswers.some(ans => userVal === ans);
+                
+                feedback.style.display = 'block';
+                input.disabled = true;
+
+                if (isCorrect) {
+                    score++;
+                    inputWrap.style.boxShadow = 'inset 0 0 0 2px var(--success-color)';
+                    inputWrap.style.background = 'rgba(52, 199, 89, 0.15)';
+                    feedback.style.color = 'var(--success-color)';
+                    feedback.innerHTML = '<i class="ph-fill ph-check-circle" style="vertical-align: middle;"></i> Zgadza się!';
+                    
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>';
+                    checkBtn.style.background = 'var(--success-color)';
+                } else {
+                    inputWrap.style.boxShadow = 'inset 0 0 0 2px var(--error-color)';
+                    inputWrap.style.background = 'rgba(255, 59, 48, 0.15)';
+                    feedback.style.color = 'var(--error-color)';
+                    feedback.innerHTML = `<i class="ph-fill ph-x-circle" style="vertical-align: middle;"></i> Prawidłowa odpowiedź to: <b>Droga Mleczna</b>`;
+                    
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>';
+                    checkBtn.style.background = 'var(--text-gray)';
+                }
+
+            } else {
+                const selected = document.querySelector('.quiz-option.selected'); 
+                if(!selected) return; 
+                
+                const isCorrect = selected.getAttribute('data-correct') === 'true'; 
+                const icon = selected.querySelector('.icon-state');
+                selected.classList.remove('selected'); icon.style.display = 'block';
+                
+                if(isCorrect) { 
+                    score++; selected.classList.add('correct'); icon.className = 'ph-fill ph-check-circle icon-state'; 
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>'; checkBtn.style.background = 'var(--success-color)'; 
+                } else { 
+                    selected.classList.add('wrong'); icon.className = 'ph-fill ph-x-circle icon-state'; 
+                    const correctOption = document.querySelector('.quiz-option[data-correct="true"]'); correctOption.classList.add('correct'); correctOption.querySelector('.icon-state').className = 'ph-fill ph-check-circle icon-state'; correctOption.querySelector('.icon-state').style.display = 'block'; 
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>'; checkBtn.style.background = 'var(--text-gray)'; 
+                }
+            }
+        }
+
+        function showQuizSummary() {
+            document.getElementById('quizActiveArea').style.display = 'none'; const summary = document.getElementById('quizSummaryArea'); summary.style.display = 'flex';
+            document.getElementById('finalScoreText').textContent = `${score}/${quizData.length}`;
+            const titleEl = document.getElementById('quizSummaryTitle'); const descEl = document.getElementById('quizSummaryDesc');
+            if (score === 3) { titleEl.textContent = "Świetna robota!"; descEl.textContent = "Zdobywasz nowe punkty wiedzy. Świetnie opanowałeś ten materiał!"; } 
+            else if (score === 2) { titleEl.textContent = "Prawie idealnie!"; descEl.textContent = "Masz już sporą wiedzę, ale warto jeszcze chwilę poćwiczyć, by dojść do perfekcji."; } 
+            else { titleEl.textContent = "Musisz się jeszcze douczyć."; descEl.textContent = "Ten temat wymaga odświeżenia. Polecamy obejrzeć więcej materiałów z tej dziedziny!"; }
+            setTimeout(() => { summary.style.opacity = '1'; }, 50);
+        }
+
+        let aiNoteTimeout;
+        function toggleAINotes(checkbox) {
+            const indicator = document.getElementById('aiListening'); const textarea = document.getElementById('liveNotesArea');
+            if(checkbox.checked) { indicator.style.display = 'flex'; aiNoteTimeout = setTimeout(() => { const textToType = "Wnioski z wideo:\n• Wszechświat powstał ok. 13.8 mld lat temu z nieskończenie gęstego punktu.\n• Ciągle się rozszerza.\n\nMoje notatki: "; if(textarea.value === "") { typeWriter(textarea, textToType, 0); } }, 2000); } 
+            else { indicator.style.display = 'none'; clearTimeout(aiNoteTimeout); }
+        }
+        function typeWriter(element, text, i) {
+            if (!document.getElementById('aiNotesToggle').checked) return;
+            if (i < text.length) { element.value += text.charAt(i); element.scrollTop = element.scrollHeight; setTimeout(() => typeWriter(element, text, i + 1), 30); } 
+            else { document.getElementById('aiListening').style.display = 'none'; }
+        }
+
+        function updateClock() {
+            const now = new Date(); const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota']; const months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+            document.getElementById('live-clock').textContent = `${now.getDate()} ${months[now.getMonth()]}, ${days[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement; const themeIcon = document.querySelector('#themeBtn i');
+            if (htmlEl.getAttribute('data-theme') === 'light') { htmlEl.setAttribute('data-theme', 'dark'); themeIcon.classList.replace('ph-moon', 'ph-sun'); } 
+            else { htmlEl.setAttribute('data-theme', 'light'); themeIcon.classList.replace('ph-sun', 'ph-moon'); }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShorts - Ustawienia</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ZMIENNE --- */
+        :root {
+            --bg-base: #F0F0F5; --text-dark: #1D1D1F; --text-gray: #86868B; --text-muted: #A1A1A6; --logo-base: #1E293B; 
+            --glass-bg: rgba(255, 255, 255, 0.15); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.08); 
+            --ultra-glass-bg: rgba(255, 255, 255, 0.05); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 40px rgba(0, 0, 0, 0.05);
+            --icon-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(255, 255, 255, 0.9); --brand-accent: #7C9EFF;
+            --brand-gradient: linear-gradient(135deg, var(--brand-accent), #8B5CF6);
+            --success-color: #34C759; --error-color: #FF3B30; --gold: #F59E0B;
+
+            --spring-easing: cubic-bezier(0.32, 0.72, 0, 1); --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0F1115; --text-dark: #F5F5F7; --text-gray: #A1A1A6; --text-muted: #6E6E73; --logo-base: #C1C1C5; 
+            --glass-bg: rgba(30, 30, 32, 0.4); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 12px 40px rgba(0, 0, 0, 0.5); 
+            --ultra-glass-bg: rgba(15, 15, 18, 0.3); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+            --icon-bg: rgba(255, 255, 255, 0.08); --hover-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        ::-webkit-scrollbar { width: 4px; height: 0px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        
+        body { background-color: var(--bg-base); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.5s var(--spring-easing); position: relative; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.04; z-index: 100; pointer-events: none; }
+        
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.7; animation: float 25s infinite alternate var(--spring-easing); }
+        .blob-1 { width: 50vw; height: 50vw; background: rgba(139, 92, 246, 0.15); top: -20%; left: 20%; } 
+        .blob-2 { width: 45vw; height: 45vw; background: rgba(124, 158, 255, 0.15); bottom: -15%; right: -5%; animation-delay: -3s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-3%, 5%) scale(1.05); } }
+
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(60px) saturate(180%); -webkit-backdrop-filter: blur(60px) saturate(180%); border: none; box-shadow: var(--glass-shadow); }
+        .ultra-glass { background: var(--ultra-glass-bg); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border: none; box-shadow: var(--ultra-glass-shadow); }
+
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; height: 100px; z-index: 10; flex-shrink: 0; gap: 20px; }
+        .logo { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; width: 250px; color: var(--logo-base); transition: color 0.5s ease; display: flex; align-items: center; flex-shrink: 0; cursor: pointer; }
+        .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .kern-h { margin-left: -1.5px; margin-right: -2px; } .play-o { font-size: 0.75em; margin: 0 -3px 0 -2px; display: inline-block; padding: 2px; vertical-align: baseline; transform: translateY(4px); } .kern-r { margin-left: -1px; } .kern-ts { margin-left: 1px; } 
+        
+        .search-container { flex: 1; display: flex; justify-content: center; padding-right: 40px; }
+        .search-bar { border-radius: 16px; padding: 10px 20px; width: 580px; max-width: 100%; display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text; }
+        .search-bar:hover { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 25px rgba(255, 255, 255, 0.1), var(--ultra-glass-shadow); }
+        [data-theme="light"] .search-bar:hover { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--ultra-glass-shadow); }
+        .search-bar:focus-within { background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 0 0 2px rgba(124, 158, 255, 0.5), var(--glass-shadow); border-color: transparent; }
+        [data-theme="light"] .search-bar:focus-within { background: #fff; }
+        .search-bar i { color: var(--text-muted); font-size: 18px; margin-left: 4px; }
+        .search-bar input { background: transparent; border: none; outline: none; margin-left: 12px; width: 100%; font-size: 14px; color: var(--text-dark); font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+        
+        .header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; width: 100%; max-width: 250px;}
+        .icon-btn { background-color: var(--icon-bg); width: 42px; height: 42px; min-width: 42px; min-height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-dark); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 18px; flex-shrink: 0;}
+        .icon-btn:hover { background-color: var(--hover-bg); transform: scale(1.06); }
+        .profile-section { display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 20px; border-radius: 40px; cursor: pointer; background-color: var(--icon-bg); transition: all 0.2s ease; flex-shrink: 0;}
+        .profile-section:hover { background-color: var(--hover-bg); transform: scale(1.02); }
+        .date-info-flat { font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; letter-spacing: 0.3px; }
+        .profile-pic { width: 34px; height: 34px; background: url('https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80') center/cover; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* --- SIDEBAR --- */
+        main { display: flex; flex: 1; padding: 0 40px 20px 40px; gap: 30px; align-items: stretch; overflow: hidden; height: calc(100vh - 100px); }
+        .sidebar-container { width: 250px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; padding-bottom: 10px; height: 100%; }
+        .sidebar { width: 100%; flex: 1; min-height: 0; border-radius: 28px; padding: 24px 16px; transition: all 0.6s var(--spring-easing); overflow-y: auto; scrollbar-width: none; }
+        .sidebar-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px; margin-bottom: 12px; margin-top: 5px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text-gray); font-weight: 500; font-size: 14px; margin-bottom: 6px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item i { width: 20px; text-align: center; font-size: 20px; transition: transform 0.2s; }
+        
+        .nav-item.active { background-color: var(--icon-bg); color: var(--brand-accent); font-weight: 600; box-shadow: var(--glass-shadow); }
+        .nav-item:hover:not(.active) { background-color: var(--hover-bg); color: var(--text-dark); }
+        
+        .hidden-menu-items { max-height: 500px; opacity: 1; overflow: hidden; transition: all 0.6s var(--spring-easing); margin-top: 6px;}
+
+        .back-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 13px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; align-self: flex-start; height: 48px; width: 100%; box-sizing: border-box; flex-shrink: 0; margin-bottom: 5px;}
+        .back-btn span, .back-btn i { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; font-size: 15px; }
+        .back-btn:hover { background: var(--hover-bg); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+
+        /* --- DASHBOARD USTAWIEŃ --- */
+        .dashboard-wrapper { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 15px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 24px; scroll-behavior: smooth; position: relative;}
+        
+        .settings-header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 0 10px; flex-wrap: wrap;}
+        .sht-title { display: flex; align-items: center; gap: 12px; }
+        .sht-title i { font-size: 32px; color: var(--brand-accent); }
+        .sht-title h1 { font-size: 32px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; margin: 0;}
+
+        /* ZMIANA: TABS dla Ustawień (Przełącznik Profil / Nauka) */
+        .settings-tabs { display: inline-flex; background: var(--icon-bg); padding: 5px; border-radius: 18px; box-shadow: var(--glass-shadow); backdrop-filter: blur(40px); }
+        .s-tab-btn { padding: 10px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; color: var(--text-gray); cursor: pointer; transition: all 0.3s var(--spring-easing); border: none; background: transparent; display: flex; align-items: center; gap: 8px; }
+        .s-tab-btn.active { background: rgba(255,255,255,0.15); color: var(--text-dark); box-shadow: inset 0 1px 1px rgba(255,255,255,0.2); }
+        [data-theme="light"] .s-tab-btn.active { background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: var(--brand-accent);}
+        .s-tab-btn:hover:not(.active) { color: var(--text-dark); }
+
+        /* Karty ustawień (Sekcje) */
+        .settings-section {
+            background: var(--ultra-glass-bg); backdrop-filter: blur(60px); -webkit-backdrop-filter: blur(60px);
+            border-radius: 32px; padding: 32px; box-shadow: var(--glass-shadow); border: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; gap: 8px; animation: fadeIn 0.4s ease forwards;
+        }
+        [data-theme="light"] .settings-section { border: 1px solid rgba(0,0,0,0.05); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .sec-title { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+        .sec-title i { color: var(--text-gray); }
+        .sec-title.brand i { color: var(--brand-accent); }
+
+        /* Wiersze ustawień */
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid rgba(161,161,166,0.15);
+            transition: 0.3s; gap: 20px; flex-wrap: wrap;
+        }
+        .setting-row:last-child { border-bottom: none; padding-bottom: 0;}
+        
+        .setting-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 250px;}
+        .setting-label { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+        .setting-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4;}
+
+        .setting-control { display: flex; align-items: center; gap: 12px; }
+
+        /* Kontrolki (Input, Przycisk) */
+        .st-input {
+            background: var(--icon-bg); border: 1px solid transparent; border-radius: 16px; padding: 12px 16px;
+            color: var(--text-dark); font-size: 14px; font-family: inherit; outline: none; transition: 0.3s;
+            width: 250px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+        [data-theme="light"] .st-input { border: 1px solid rgba(0,0,0,0.1); }
+        .st-input:focus { border-color: var(--brand-accent); box-shadow: 0 0 0 3px rgba(124, 158, 255, 0.2); }
+        
+        .st-btn {
+            background: var(--icon-bg); color: var(--text-dark); border: none; padding: 10px 20px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: var(--glass-shadow); white-space: nowrap;
+        }
+        .st-btn:hover { background: var(--hover-bg); transform: translateY(-2px); }
+        .st-btn.danger { color: var(--error-color); background: rgba(255, 59, 48, 0.1); box-shadow: none; }
+        .st-btn.danger:hover { background: rgba(255, 59, 48, 0.2); }
+
+        /* Avatar uploader */
+        .avatar-edit { display: flex; align-items: center; gap: 16px; }
+        .avatar-preview { width: 64px; height: 64px; border-radius: 50%; background: url('https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80') center/cover; border: 2px solid var(--glass-border); box-shadow: 0 4px 10px rgba(0,0,0,0.1);}
+
+        /* Przełączniki (Toggle Switch) */
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0;}
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(161, 161, 166, 0.3); transition: .4s; border-radius: 30px; }
+        [data-theme="light"] .toggle-slider { background-color: rgba(0,0,0,0.2); }
+        .toggle-slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: .4s var(--spring-bounce); border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        input:checked + .toggle-slider { background-color: var(--success-color); }
+        input.theme-toggle:checked + .toggle-slider { background: var(--brand-gradient); }
+        input:checked + .toggle-slider:before { transform: translateX(22px); }
+
+        /* ZMIANA: Nowe elementy do Ustawień Nauki */
+        
+        /* Zainteresowania (Pigułki) */
+        .interests-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+        .interest-tag { 
+            background: var(--icon-bg); border: 1px solid var(--glass-border); padding: 10px 20px; 
+            border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; 
+            color: var(--text-dark); display: flex; align-items: center; gap: 8px; user-select: none;
+        }
+        .interest-tag:hover { background: var(--hover-bg); transform: translateY(-2px); }
+        .interest-tag.selected { background: var(--brand-gradient); color: #fff; border-color: transparent; box-shadow: 0 4px 15px rgba(124, 158, 255, 0.4); }
+
+        /* Suwak czasu nauki */
+        .time-slider-container { display: flex; align-items: center; gap: 20px; width: 100%; max-width: 400px; margin-top: 10px;}
+        .time-slider { 
+            flex: 1; -webkit-appearance: none; height: 8px; background: rgba(161, 161, 166, 0.3); 
+            border-radius: 5px; outline: none; transition: 0.3s;
+        }
+        .time-slider::-webkit-slider-thumb { 
+            -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; 
+            background: #fff; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.3); border: 3px solid var(--brand-accent);
+        }
+        .time-value { font-size: 20px; font-weight: 800; color: var(--brand-accent); min-width: 80px; text-align: right;}
+
+        /* Poziom Edukacji */
+        .level-options { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px;}
+        .level-btn { 
+            background: var(--icon-bg); color: var(--text-dark); border: 1px solid var(--glass-border); 
+            padding: 12px 24px; border-radius: 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .level-btn:hover { background: var(--hover-bg); }
+        .level-btn.active { 
+            background: rgba(124, 158, 255, 0.15); color: var(--brand-accent); 
+            border-color: var(--brand-accent); box-shadow: inset 0 0 0 1px var(--brand-accent);
+        }
+        [data-theme="light"] .level-btn.active { background: rgba(124, 158, 255, 0.1); }
+
+        /* Pływający pasek zapisywania na dole */
+        .save-bar {
+            position: fixed; bottom: 30px; right: 50px; z-index: 50;
+            background: var(--ultra-glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            padding: 16px 24px; border-radius: 100px; box-shadow: 0 20px 40px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.2);
+            display: flex; align-items: center; gap: 20px; transition: transform 0.4s var(--spring-bounce);
+            transform: translateY(150%); /* Domyślnie schowany w dół */
+        }
+        .save-bar.visible { transform: translateY(0); }
+        
+        [data-theme="light"] .save-bar { background: rgba(255,255,255,0.8); box-shadow: 0 15px 35px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(0,0,0,0.05); }
+        .save-bar span { color: var(--text-dark); font-weight: 600; font-size: 14px;}
+        .save-btn {
+            background: var(--brand-gradient); color: #fff; border: none; padding: 12px 28px; border-radius: 30px;
+            font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 8px 20px rgba(124, 158, 255, 0.4);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .save-btn:hover { transform: scale(1.05); box-shadow: 0 10px 25px rgba(124, 158, 255, 0.6); }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Edu<span class="brand-text">S</span><span class="brand-text kern-h">h</span><i class="ph-fill ph-play-circle play-o brand-text"></i><span class="brand-text kern-r">r</span><span class="brand-text kern-ts">ts</span></div>
+        <div class="search-container">
+            <div class="search-bar ultra-glass">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Szukaj ustawień...">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn glass-panel" onclick="toggleTheme()" id="themeBtn"><i class="ph ph-sun"></i></button>
+            <button class="icon-btn glass-panel"><i class="ph ph-bell"></i></button>
+            <div class="profile-section glass-panel" onclick="window.location.href='profil.html'">
+                <div class="date-info-flat" id="live-clock">-- -- ----, --:--</div>
+                <div class="profile-pic"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="sidebar-container">
+            <aside class="sidebar ultra-glass" id="sidebarMenu">
+                <div class="sidebar-title">Menu</div>
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a>
+                <a href="polecane.html" class="nav-item"><i class="ph ph-fire"></i> Polecane</a>
+                <a href="kategorie.html" class="nav-item"><i class="ph ph-shapes"></i> Kategorie</a>
+                <a href="ulubione.html" class="nav-item"><i class="ph ph-heart"></i> Ulubione</a>
+                <a href="live.html" class="nav-item"><i class="ph ph-broadcast"></i> Live</a>
+                
+                <div class="hidden-menu-items">
+                    <a href="historia.html" class="nav-item"><i class="ph ph-clock-counter-clockwise"></i> Historia</a>
+                    <a href="profil.html" class="nav-item"><i class="ph-fill ph-user"></i> Profil</a>
+                    <a href="ustawienia.html" class="nav-item active"><i class="ph-fill ph-gear"></i> Ustawienia</a>
+                </div>
+            </aside>
+            <a href="index.html" class="back-btn glass-panel"><i class="ph ph-sign-out"></i><span>Back to Edunity</span></a>
+        </div>
+
+        <div class="dashboard-wrapper">
+
+            <div class="settings-header-top">
+                <div class="sht-title">
+                    <i class="ph-fill ph-gear-six"></i>
+                    <h1>Ustawienia</h1>
+                </div>
+                
+                <div class="settings-tabs">
+                    <button class="s-tab-btn active" id="tab-profile-settings" onclick="switchSettingsTab('profile')"><i class="ph-fill ph-user-circle"></i> Konto i Profil</button>
+                    <button class="s-tab-btn" id="tab-learning-settings" onclick="switchSettingsTab('learning')"><i class="ph-fill ph-brain"></i> Preferencje Nauki</button>
+                </div>
+            </div>
+
+            <div id="profileSettingsView" style="display: flex; flex-direction: column; gap: 24px;">
+                
+                <div class="settings-section">
+                    <div class="sec-title"><i class="ph-fill ph-user-circle"></i> Twój profil</div>
+                    
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Zdjęcie profilowe</div>
+                            <div class="setting-desc">Zalecana rozdzielczość to 500x500px, format JPG lub PNG.</div>
+                        </div>
+                        <div class="setting-control avatar-edit">
+                            <div class="avatar-preview"></div>
+                            <button class="st-btn">Zmień</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Nazwa wyświetlana</div>
+                            <div class="setting-desc">Twoje imię, które widzą inni użytkownicy.</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="text" class="st-input trigger-save" value="Dawid Uczeń">
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Nazwa użytkownika (Handle)</div>
+                            <div class="setting-desc">Używana w linku do profilu i wzmiankach (np. @dawid_koduje).</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="text" class="st-input trigger-save" value="dawid_koduje">
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Adres E-mail</div>
+                            <div class="setting-desc">Poufny, nie wyświetla się publicznie.</div>
+                        </div>
+                        <div class="setting-control">
+                            <input type="email" class="st-input trigger-save" value="dawid.matura26@example.com">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="sec-title"><i class="ph-fill ph-palette"></i> Preferencje aplikacji</div>
+                    
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Tryb Ciemny (Dark Mode)</div>
+                            <div class="setting-desc">Przełącz wygląd aplikacji na przyjazny dla oczu w nocy.</div>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" class="theme-toggle trigger-save" id="mainThemeToggle" onchange="toggleTheme(true)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Autoodtwarzanie następnego Shorts</div>
+                            <div class="setting-desc">Filmy automatycznie przewijają się po zakończeniu poprzedniego.</div>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" class="trigger-save" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Odtwarzaj w najwyższej jakości (4K)</div>
+                            <div class="setting-desc">Może zużywać więcej danych pakietowych (Wi-Fi lub 5G).</div>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" class="trigger-save">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="sec-title"><i class="ph-fill ph-shield-check"></i> Prywatność i Bezpieczeństwo</div>
+                    
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Konto Prywatne</div>
+                            <div class="setting-desc">Tylko zatwierdzeni obserwatorzy mogą oglądać Twoje filmy i notatki.</div>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" class="trigger-save">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Status aktywności</div>
+                            <div class="setting-desc">Pokaż innym, że jesteś aktualnie na platformie (zielona kropka).</div>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" class="trigger-save" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section" style="margin-bottom: 80px;">
+                    <div class="sec-title" style="color: var(--error-color);"><i class="ph-fill ph-warning-circle"></i> Strefa niebezpieczna</div>
+                    
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label">Wyloguj ze wszystkich urządzeń</div>
+                            <div class="setting-desc">Zostaniesz wylogowany z telefonu, tabletu i komputera.</div>
+                        </div>
+                        <div class="setting-control">
+                            <button class="st-btn">Wyloguj</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-label" style="color: var(--error-color);">Usuń konto trwale</div>
+                            <div class="setting-desc">Twoje notatki, filmy i XP przepadną bezpowrotnie. Ta akcja jest nieodwracalna.</div>
+                        </div>
+                        <div class="setting-control">
+                            <button class="st-btn danger"><i class="ph ph-trash" style="vertical-align: middle;"></i> Usuń konto</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="learningSettingsView" style="display: none; flex-direction: column; gap: 24px; padding-bottom: 80px;">
+                
+                <div class="settings-section">
+                    <div class="sec-title brand"><i class="ph-fill ph-target"></i> Czego chcesz się uczyć?</div>
+                    <div class="setting-desc" style="margin-bottom: 10px;">Wybierz interesujące Cię dziedziny, abyśmy mogli dopasować algorytm EduShorts do Twoich potrzeb.</div>
+                    
+                    <div class="interests-grid">
+                        <div class="interest-tag selected" onclick="toggleInterest(this)"><i class="ph-bold ph-math-operations"></i> Matematyka</div>
+                        <div class="interest-tag selected" onclick="toggleInterest(this)"><i class="ph-bold ph-desktop"></i> Informatyka</div>
+                        <div class="interest-tag selected" onclick="toggleInterest(this)"><i class="ph-bold ph-atom"></i> Fizyka</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)"><i class="ph-bold ph-plant"></i> Biologia</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)"><i class="ph-bold ph-flask"></i> Chemia</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)"><i class="ph-bold ph-translate"></i> Język Angielski</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)"><i class="ph-bold ph-books"></i> Historia</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)"><i class="ph-bold ph-globe-hemisphere-west"></i> Geografia</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)"><i class="ph-bold ph-money"></i> Ekonomia</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)"><i class="ph-bold ph-palette"></i> Sztuka i Design</div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="sec-title brand"><i class="ph-fill ph-hourglass-high"></i> Zarządzanie czasem (Cyfrowy dobrostan)</div>
+                    
+                    <div class="setting-row" style="border-bottom: none; flex-direction: column; align-items: flex-start; gap: 10px;">
+                        <div class="setting-info" style="width: 100%;">
+                            <div class="setting-label">Dzienny cel nauki</div>
+                            <div class="setting-desc">Ustal, ile czasu dziennie chcesz spędzać na produktywnym oglądaniu EduShorts. Poinformujemy Cię, gdy osiągniesz cel!</div>
+                        </div>
+                        
+                        <div class="time-slider-container">
+                            <input type="range" min="15" max="180" step="15" value="45" class="time-slider" id="studyTimeSlider" oninput="updateTimeValue(this.value)">
+                            <div class="time-value" id="timeValueDisplay">45 min</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-row" style="padding-top: 0;">
+                        <div class="setting-info">
+                            <div class="setting-label">Blokada przewijania po limicie</div>
+                            <div class="setting-desc">Algorytm zablokuje możliwość dalszego przewijania szortów, gdy przekroczysz swój dzienny limit. Pomaga zapobiegać "doomscrollingowi".</div>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" class="trigger-save">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="sec-title brand"><i class="ph-fill ph-graduation-cap"></i> Poziom Edukacji</div>
+                    <div class="setting-desc" style="margin-bottom: 10px;">Dostosuj trudność materiałów i słownictwo w quizach do swojego obecnego etapu nauki.</div>
+                    
+                    <div class="level-options">
+                        <button class="level-btn" onclick="selectLevel(this)">Szkoła Podstawowa</button>
+                        <button class="level-btn active" onclick="selectLevel(this)">Liceum / Technikum</button>
+                        <button class="level-btn" onclick="selectLevel(this)">Studia Wyższe</button>
+                        <button class="level-btn" onclick="selectLevel(this)">Rozwój Zawodowy</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="save-bar" id="saveBar">
+            <span>Masz niezapisane zmiany</span>
+            <button class="save-btn" onclick="saveSettings(this)">Zapisz zmiany</button>
+        </div>
+
+    </main>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+            document.getElementById('live-clock').textContent = `${now.getDate()} ${months[now.getMonth()]}, ${days[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        // --- ZMIANA: Automatyczny Motyw oparty na czasie ---
+        function applyTimeTheme() {
+            const hour = new Date().getHours();
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle');
+
+            const isDaytime = hour >= 5 && hour < 18;
+            const targetTheme = isDaytime ? 'light' : 'dark';
+
+            if (htmlEl.getAttribute('data-theme') !== targetTheme) {
+                htmlEl.setAttribute('data-theme', targetTheme);
+
+                if (targetTheme === 'light') {
+                    if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon');
+                    if(mainToggle) mainToggle.checked = false;
+                } else {
+                    if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun');
+                    if(mainToggle) mainToggle.checked = true;
+                }
+            }
+        }
+
+        applyTimeTheme(); // Ładowanie motywu na starcie
+        setInterval(applyTimeTheme, 60000); // Sprawdzanie co minutę
+        document.addEventListener('DOMContentLoaded', applyTimeTheme);
+
+        // Funkcja do ręcznej zmiany w ustawieniach
+        function toggleTheme(fromCheckbox = false) {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle');
+            
+            if (htmlEl.getAttribute('data-theme') === 'light') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = true;
+            } else {
+                htmlEl.setAttribute('data-theme', 'light');
+                if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = false;
+            }
+        }
+
+        // --- SKRYPTY ZAKŁADEK USTAWIEŃ ---
+        function switchSettingsTab(tab) {
+            document.getElementById('tab-profile-settings').classList.remove('active');
+            document.getElementById('tab-learning-settings').classList.remove('active');
+            
+            document.getElementById('profileSettingsView').style.display = 'none';
+            document.getElementById('learningSettingsView').style.display = 'none';
+            
+            if(tab === 'profile') {
+                document.getElementById('tab-profile-settings').classList.add('active');
+                document.getElementById('profileSettingsView').style.display = 'flex';
+            } else if(tab === 'learning') {
+                document.getElementById('tab-learning-settings').classList.add('active');
+                document.getElementById('learningSettingsView').style.display = 'flex';
+            }
+        }
+
+        // --- SKRYPTY ZARZĄDZANIA NAUKĄ ---
+        
+        function toggleInterest(element) {
+            element.classList.toggle('selected');
+            showSaveBar();
+        }
+
+        function updateTimeValue(val) {
+            let text = val + ' min';
+            if (val >= 60) {
+                let h = Math.floor(val / 60);
+                let m = val % 60;
+                text = m > 0 ? `${h}h ${m}m` : `${h}h`;
+            }
+            document.getElementById('timeValueDisplay').innerText = text;
+            showSaveBar();
+        }
+
+        function selectLevel(element) {
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            showSaveBar();
+        }
+
+
+        // --- PŁYWAJĄCY PASEK ZAPISYWANIA ---
+        const saveBar = document.getElementById('saveBar');
+
+        function showSaveBar() {
+            saveBar.classList.add('visible');
+            saveBar.style.transform = 'translateY(-10px)';
+            setTimeout(() => saveBar.style.transform = 'translateY(0)', 200);
+        }
+
+        const allInputs = document.querySelectorAll('.trigger-save');
+        allInputs.forEach(input => {
+            input.addEventListener('change', showSaveBar);
+            input.addEventListener('keyup', showSaveBar);
+        });
+
+        function saveSettings(btn) {
+            btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin" style="animation: spin 1s linear infinite;"></i> Zapisywanie...';
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="ph-fill ph-check-circle"></i> Zapisano pomyślnie';
+                btn.style.background = 'var(--success-color)';
+                
+                setTimeout(() => {
+                    saveBar.classList.remove('visible');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = 'Zapisz zmiany';
+                        btn.style.background = 'var(--brand-gradient)';
+                    }, 1000);
+
+                }, 1500);
+
+            }, 1000);
+        }
+
+    </script>
+</body>
+</html>

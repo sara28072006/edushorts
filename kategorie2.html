@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShorts - Top Shorts Kategorii</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ZMIENNE --- */
+        :root {
+            --bg-base: #F0F0F5; --text-dark: #1D1D1F; --text-gray: #86868B; --text-muted: #A1A1A6; --logo-base: #1E293B; 
+            --glass-bg: rgba(255, 255, 255, 0.15); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.08); 
+            --ultra-glass-bg: rgba(255, 255, 255, 0.05); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 40px rgba(0, 0, 0, 0.05);
+            --icon-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(255, 255, 255, 0.9); --brand-accent: #7C9EFF;
+            --brand-gradient: linear-gradient(135deg, var(--brand-accent), #8B5CF6);
+            --spring-easing: cubic-bezier(0.32, 0.72, 0, 1); --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            
+            /* Kolory medali */
+            --gold: #F59E0B; --silver: #9CA3AF; --bronze: #B45309;
+        }
+        [data-theme="dark"] {
+            --bg-base: #0F1115; --text-dark: #F5F5F7; --text-gray: #A1A1A6; --text-muted: #6E6E73; --logo-base: #C1C1C5; 
+            --glass-bg: rgba(30, 30, 32, 0.4); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 12px 40px rgba(0, 0, 0, 0.5); 
+            --ultra-glass-bg: rgba(15, 15, 18, 0.3); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+            --icon-bg: rgba(255, 255, 255, 0.08); --hover-bg: rgba(255, 255, 255, 0.15);
+        }
+        ::-webkit-scrollbar { width: 0px; height: 0px; display: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scrollbar-width: none; }
+        body { background-color: var(--bg-base); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.5s var(--spring-easing); position: relative; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.04; z-index: 100; pointer-events: none; }
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.7; animation: float 25s infinite alternate var(--spring-easing); }
+        .blob-1 { width: 50vw; height: 50vw; background: rgba(139, 92, 246, 0.15); top: -20%; left: 20%; }
+        .blob-2 { width: 45vw; height: 45vw; background: rgba(124, 158, 255, 0.15); bottom: -15%; right: -5%; animation-delay: -3s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-3%, 5%) scale(1.05); } }
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(60px) saturate(180%); -webkit-backdrop-filter: blur(60px) saturate(180%); border: none; box-shadow: var(--glass-shadow); }
+        .ultra-glass { background: var(--ultra-glass-bg); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border: none; box-shadow: var(--ultra-glass-shadow); }
+        
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; height: 100px; z-index: 10; flex-shrink: 0;}
+        .logo { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; width: 250px; color: var(--logo-base); transition: color 0.5s ease; display: flex; align-items: center; }
+        .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .kern-h { margin-left: -1.5px; margin-right: -2px; } 
+        .play-o { font-size: 0.75em; margin: 0 -3px 0 -2px; display: inline-block; padding: 2px; vertical-align: baseline; transform: translateY(4px); }
+        .kern-r { margin-left: -1px; } .kern-ts { margin-left: 1px; } 
+        .search-container { flex: 1; display: flex; justify-content: center; }
+        .search-bar { border-radius: 16px; padding: 10px 20px; width: 580px; max-width: 100%; display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text; }
+        .search-bar:hover { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 25px rgba(255, 255, 255, 0.1), var(--ultra-glass-shadow); }
+        [data-theme="light"] .search-bar:hover { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--ultra-glass-shadow); }
+        .search-bar:focus-within { background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 0 0 2px rgba(124, 158, 255, 0.5), var(--glass-shadow); border-color: transparent; }
+        [data-theme="light"] .search-bar:focus-within { background: #fff; }
+        .search-bar i { color: var(--text-muted); font-size: 18px; margin-left: 4px; }
+        .search-bar input { background: transparent; border: none; outline: none; margin-left: 12px; width: 100%; font-size: 14px; color: var(--text-dark); font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+        .header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+        .icon-btn { background-color: var(--icon-bg); width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-dark); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 18px;}
+        .icon-btn:hover { background-color: var(--hover-bg); transform: scale(1.06); }
+        .profile-section { display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 20px; border-radius: 40px; cursor: pointer; background-color: var(--icon-bg); transition: all 0.2s ease; }
+        .profile-section:hover { background-color: var(--hover-bg); transform: scale(1.02); }
+        .date-info-flat { font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; letter-spacing: 0.3px; }
+        .profile-pic { width: 34px; height: 34px; background: linear-gradient(135deg, #E2E2E2, #CFCFCF); border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+        
+        /* --- SIDEBAR --- */
+        main { display: flex; flex: 1; padding: 0 40px 20px 40px; gap: 50px; align-items: stretch; overflow: hidden; }
+        .sidebar-container { width: 250px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;}
+        .sidebar { width: 100%; border-radius: 28px; padding: 24px 16px; transition: all 0.6s var(--spring-easing); overflow-y: auto; }
+        .sidebar-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px; margin-bottom: 12px; margin-top: 5px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text-gray); font-weight: 500; font-size: 14px; margin-bottom: 6px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item i { width: 20px; text-align: center; font-size: 20px; transition: transform 0.2s; }
+        .nav-item.active { background-color: var(--icon-bg); color: var(--brand-accent); font-weight: 600; box-shadow: var(--glass-shadow); }
+        .nav-item:hover:not(.active) { background-color: var(--hover-bg); color: var(--text-dark); }
+        .hidden-menu-items { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.6s var(--spring-easing); }
+        .sidebar.expanded .hidden-menu-items { max-height: 500px; opacity: 1; margin-top: 6px; }
+        .expand-toggle { cursor: pointer; color: var(--brand-accent); }
+        .sidebar.expanded .expand-toggle i { transform: rotate(180deg); }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 12px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; align-self: flex-start; }
+        .back-btn span, .back-btn i { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; font-size: 14px; }
+        .back-btn:hover { background: var(--hover-bg); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+        /* --- DASHBOARD WIDOKU TOP SHORTS --- */
+        .dashboard-wrapper { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 15px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 24px; scroll-behavior: smooth;}
+        
+        .hero-banner { 
+            position: relative; width: 100%; min-height: 240px; flex-shrink: 0; border-radius: 32px; overflow: hidden; 
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 35px 40px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.15); 
+        }
+        [data-theme="light"] .hero-banner { box-shadow: 0 15px 35px rgba(0,0,0,0.05), inset 0 0 0 1px rgba(0,0,0,0.05); }
+        .hero-bg { 
+            position: absolute; inset: 0; width: 100%; height: 100%; 
+            background: linear-gradient(to right, rgba(15, 17, 21, 0.95) 0%, rgba(15, 17, 21, 0.5) 50%, transparent 100%), 
+            url('https://images.unsplash.com/photo-1518152006812-edab29b069ac?q=80&w=1600&auto=format&fit=crop') center/cover; 
+            z-index: 0; transition: transform 8s ease-out; 
+        }
+        [data-theme="light"] .hero-bg { background: linear-gradient(to right, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.7) 60%, transparent 100%), url('https://images.unsplash.com/photo-1518152006812-edab29b069ac?q=80&w=1600&auto=format&fit=crop') center/cover; }
+        .hero-banner:hover .hero-bg { transform: scale(1.05); }
+        .hero-content { position: relative; z-index: 1; max-width: 600px; }
+        
+        .hero-tag { 
+            display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, rgba(74, 144, 226, 0.4), rgba(139, 92, 246, 0.4)); 
+            color: #fff; padding: 8px 16px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; 
+            letter-spacing: 1px; margin-bottom: 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255,255,255,0.2); 
+        }
+        .hero-title { font-size: 36px; font-weight: 800; color: #fff; margin-bottom: 8px; letter-spacing: -0.5px; line-height: 1.1; }
+        [data-theme="light"] .hero-title { color: #000; }
+        .hero-desc { font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.5; margin-bottom: 0; }
+        [data-theme="light"] .hero-desc { color: rgba(0,0,0,0.75); }
+
+        /* --- ZAKŁADKI (TABS) --- */
+        .tabs-container { display: flex; justify-content: center; margin-top: -10px; margin-bottom: 10px; }
+        .segmented-control { display: inline-flex; background: var(--icon-bg); padding: 5px; border-radius: 18px; box-shadow: var(--glass-shadow); backdrop-filter: blur(40px); }
+        .tab-btn { padding: 10px 28px; border-radius: 14px; font-size: 14px; font-weight: 600; color: var(--text-gray); cursor: pointer; transition: all 0.3s var(--spring-easing); border: none; background: transparent; display: flex; align-items: center; gap: 8px; }
+        .tab-btn.active { background: rgba(255,255,255,0.15); color: var(--text-dark); box-shadow: inset 0 1px 1px rgba(255,255,255,0.2); }
+        [data-theme="light"] .tab-btn.active { background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: var(--brand-accent);}
+        .tab-btn:hover:not(.active) { color: var(--text-dark); }
+        
+        /* SORTOWANIE I WYSZUKIWANIE */
+        .filter-controls { display: flex; justify-content: space-between; align-items: center; background: var(--ultra-glass-bg); padding: 12px 16px; border-radius: 20px; box-shadow: var(--glass-shadow); backdrop-filter: blur(40px); z-index: 5; }
+        .local-search { flex: 1; max-width: 400px; display: flex; align-items: center; background: var(--icon-bg); border-radius: 12px; padding: 10px 16px; transition: 0.3s; box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);}
+        [data-theme="light"] .local-search { box-shadow: inset 0 1px 1px rgba(0,0,0,0.05); }
+        .local-search:focus-within { box-shadow: inset 0 0 0 2px var(--brand-accent); background: var(--hover-bg); }
+        .local-search i { color: var(--text-muted); font-size: 18px; margin-right: 12px; }
+        .local-search input { border: none; background: transparent; outline: none; width: 100%; color: var(--text-dark); font-size: 14px; font-family: inherit;}
+        .local-search input::placeholder { color: var(--text-muted); }
+        .sort-dropdown-container { position: relative; }
+        .sort-dropdown { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: var(--icon-bg); color: var(--text-dark); font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.3s; box-shadow: inset 0 1px 1px rgba(255,255,255,0.1); }
+        [data-theme="light"] .sort-dropdown { box-shadow: inset 0 1px 1px rgba(0,0,0,0.05); }
+        .sort-dropdown:hover { background: var(--hover-bg); transform: translateY(-1px); }
+        .sort-dropdown i { color: var(--text-gray); }
+        .sort-menu { position: absolute; top: calc(100% + 8px); right: 0; background: var(--ultra-glass-bg); backdrop-filter: blur(60px); -webkit-backdrop-filter: blur(60px); border-radius: 16px; box-shadow: 0 15px 30px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.1); padding: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 50; min-width: 240px; opacity: 0; pointer-events: none; transform: translateY(-10px); transition: all 0.3s var(--spring-easing); }
+        [data-theme="light"] .sort-menu { background: rgba(255,255,255,0.9); box-shadow: 0 15px 30px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(0,0,0,0.05); }
+        .sort-menu.show { opacity: 1; pointer-events: all; transform: translateY(0); }
+        .sort-option { padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--text-dark); cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px;}
+        .sort-option:hover { background: var(--icon-bg); color: var(--brand-accent); }
+
+        /* GRID Z WIDEO */
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; flex-shrink: 0; transition: 0.4s; }
+        .vid-card { position: relative; border-radius: 20px; overflow: hidden; background: var(--ultra-glass-bg); backdrop-filter: blur(40px); box-shadow: var(--glass-shadow); transition: all 0.4s var(--spring-easing); cursor: pointer; display: flex; flex-direction: column; }
+        .vid-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.3); }
+        [data-theme="dark"] .vid-card:hover { box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.2); }
+        .vid-thumb-wrapper { position: relative; width: 100%; aspect-ratio: 9/12; overflow: hidden; border-radius: 16px 16px 0 0;}
+        .vid-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s, transform 0.6s var(--spring-easing); z-index: 2; }
+        .vid-card:hover .vid-thumb { transform: scale(1.05); }
+        
+        .vid-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; z-index: 1; pointer-events: none; }
+        .vid-card.playing-preview .vid-preview { opacity: 1; z-index: 3; }
+        .vid-card.playing-preview .vid-thumb { opacity: 0; }
+        .vid-card.playing-preview .vid-overlay-play, .vid-card.playing-preview .vid-duration, .vid-card.playing-preview .vid-match, .vid-card.playing-preview .top-badge { opacity: 0 !important; transition: 0.3s; }
+
+        .vid-overlay-play { position: absolute; inset: 0; background: rgba(0,0,0,0.2); display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; z-index: 4;}
+        .vid-card:hover:not(.playing-preview) .vid-overlay-play { opacity: 1; }
+        .play-circle { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.3); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; color: #fff; font-size: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transform: scale(0.8); transition: transform 0.4s var(--spring-bounce); }
+        .vid-card:hover:not(.playing-preview) .play-circle { transform: scale(1); }
+        
+        .vid-duration { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 8px; backdrop-filter: blur(5px); z-index: 4;}
+        .vid-match { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 8px; backdrop-filter: blur(5px); display: flex; align-items: center; gap: 4px; z-index: 4;}
+        .vid-match i { color: #F59E0B; } 
+
+        .top-badge {
+            position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, #8B5CF6, #6D28D9); color: #fff; font-size: 11px; font-weight: 700;
+            padding: 4px 10px; border-radius: 20px; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+            display: flex; align-items: center; gap: 4px; z-index: 5; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .vid-info { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between;}
+        .vid-title { font-size: 15px; font-weight: 600; color: var(--text-dark); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .vid-meta { display: flex; align-items: center; justify-content: space-between; }
+        .vid-creator { display: flex; align-items: center; gap: 8px; }
+        .vid-creator-pic { width: 24px; height: 24px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid rgba(161,161,166,0.3);}
+        .vid-creator-name { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+        .vid-views { font-size: 12px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 4px;}
+
+        /* --- LISTA PIGUŁEK: TOP 100 TWÓRCÓW --- */
+        /* ZMIANA: Zmiana 'display: none' na 'display: flex' */
+        .creators-list-wrapper { display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin: 0 auto; width: 100%; animation: fadeIn 0.4s ease forwards;}
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .creator-list-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--ultra-glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            border-radius: 100px; 
+            padding: 12px 24px 12px 16px;
+            box-shadow: var(--glass-shadow);
+            transition: all 0.3s var(--spring-easing);
+            gap: 20px;
+        }
+        .creator-list-item:hover {
+            transform: scale(1.02); background: var(--icon-bg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(255,255,255,0.2);
+        }
+        [data-theme="dark"] .creator-list-item:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.15); }
+
+        .cli-left { display: flex; align-items: center; gap: 16px; flex: 1;}
+        .cli-rank { font-size: 22px; font-weight: 800; color: var(--text-muted); min-width: 40px; text-align: center; display: flex; justify-content: center; align-items: center;}
+        
+        .cli-rank.rank-1 { color: var(--gold); font-size: 26px;}
+        .cli-rank.rank-2 { color: var(--silver); font-size: 26px;}
+        .cli-rank.rank-3 { color: var(--bronze); font-size: 26px;}
+
+        .cli-avatar-wrap { width: 56px; height: 56px; border-radius: 50%; padding: 3px; background: var(--glass-border); flex-shrink: 0;}
+        .cli-rank.rank-1 + .cli-avatar-wrap { background: linear-gradient(135deg, #FDE68A, #F59E0B); }
+        .cli-rank.rank-2 + .cli-avatar-wrap { background: linear-gradient(135deg, #E5E7EB, #9CA3AF); }
+        .cli-rank.rank-3 + .cli-avatar-wrap { background: linear-gradient(135deg, #FDBA74, #B45309); }
+        .cli-avatar { width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid var(--bg-base); }
+        
+        .cli-info { display: flex; flex-direction: column; }
+        .cli-name { font-size: 16px; font-weight: 700; color: var(--text-dark); letter-spacing: -0.2px;}
+        .cli-handle { font-size: 13px; color: var(--text-muted); }
+
+        .cli-stats { display: flex; gap: 30px; margin-right: 20px; }
+        .cli-stat { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text-dark); }
+        .cli-stat i { color: var(--text-muted); font-size: 18px; }
+        
+        .cli-action-btn { background: var(--brand-gradient); color: #fff; border: none; padding: 10px 24px; border-radius: 30px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px rgba(124, 158, 255, 0.3); white-space: nowrap;}
+        .cli-action-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124, 158, 255, 0.4); }
+        .cli-action-btn.following { background: var(--icon-bg); color: var(--text-dark); box-shadow: var(--glass-shadow); }
+
+        .load-more-btn {
+            background: transparent; border: 1px solid var(--glass-border); color: var(--text-dark);
+            padding: 14px 40px; border-radius: 40px; margin: 10px auto 40px auto;
+            font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .load-more-btn:hover { background: var(--hover-bg); transform: translateY(-2px); }
+
+        @media (max-width: 1100px) {
+            .cli-stats { gap: 15px; }
+            .cli-stat span.hidden-mobile { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <header>
+        <div class="logo">Edu<span class="brand-text">S</span><span class="brand-text kern-h">h</span><i class="ph-fill ph-play-circle play-o brand-text"></i><span class="brand-text kern-r">r</span><span class="brand-text kern-ts">ts</span></div>
+        <div class="search-container">
+            <div class="search-bar ultra-glass">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Szukaj pojęć, lekcji, tagów...">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn glass-panel" onclick="toggleTheme()" id="themeBtn"><i class="ph ph-sun"></i></button>
+            <button class="icon-btn glass-panel"><i class="ph ph-bell"></i></button>
+            <div class="profile-section glass-panel">
+                <div class="date-info-flat" id="live-clock">-- -- ----, --:--</div>
+                <div class="profile-pic"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="sidebar-container">
+            <aside class="sidebar ultra-glass" id="sidebarMenu">
+                <div class="sidebar-title">Menu</div>
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a>
+                <a href="polecane.html" class="nav-item"><i class="ph ph-fire"></i> Polecane</a>
+                <a href="kategorie.html" class="nav-item active"><i class="ph-fill ph-shapes"></i> Kategorie</a>
+                
+                <div class="hidden-menu-items">
+                    <a href="#" class="nav-item"><i class="ph ph-heart"></i> Ulubione</a>
+                    <a href="#" class="nav-item"><i class="ph ph-broadcast"></i> Live</a>
+                    <a href="#" class="nav-item"><i class="ph ph-clock-counter-clockwise"></i> Historia</a>
+                    <a href="#" class="nav-item"><i class="ph ph-user"></i> Profil</a>
+                    <a href="#" class="nav-item"><i class="ph ph-gear"></i> Ustawienia</a>
+                </div>
+                <a href="javascript:void(0)" class="nav-item expand-toggle" onclick="toggleMenu()"><i class="ph ph-caret-down"></i> <span id="expandText">Rozwiń</span></a>
+            </aside>
+            <a href="kategorie.html" class="back-btn glass-panel"><i class="ph ph-arrow-left"></i><span>Wróć do Kategorii</span></a>
+        </div>
+
+        <div class="dashboard-wrapper">
+            
+            <div class="hero-banner">
+                <div class="hero-bg"></div>
+                <div class="hero-content">
+                    <div class="hero-tag"><i class="ph-fill ph-fire" style="margin-right:6px; font-size: 14px;"></i> Ranking Kategorii</div>
+                    <h1 class="hero-title">Fizyka & Kosmos</h1>
+                    <p class="hero-desc">Zanurz się w najlepszych i najbardziej angażujących filmach naukowych o wszechświecie. Odkrywaj niesamowitych twórców.</p>
+                </div>
+            </div>
+
+            <div class="tabs-container">
+                <div class="segmented-control">
+                    <button class="tab-btn active" id="tab-shorts" onclick="switchTab('shorts')"><i class="ph-fill ph-film-strip"></i> Wideo (Top 100)</button>
+                    <button class="tab-btn" id="tab-creators" onclick="switchTab('creators')"><i class="ph-fill ph-users-three"></i> Top Twórcy</button>
+                </div>
+            </div>
+
+            <div id="shortsView">
+                <div class="filter-controls">
+                    <div class="local-search">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" placeholder="Szukaj w 'Kosmos'...">
+                    </div>
+                    
+                    <div class="sort-dropdown-container">
+                        <div class="sort-dropdown" onclick="toggleSortMenu(event)">
+                            <i class="ph ph-sort-descending"></i> 
+                            <span style="color:var(--text-gray);">Sortuj:</span> 
+                            <span id="currentSortText">Najwięcej wyświetleń</span> 
+                            <i class="ph ph-caret-down"></i>
+                        </div>
+                        <div class="sort-menu" id="sortMenu">
+                            <div class="sort-option" onclick="sortGrid('views', 'Najwięcej wyświetleń')"><i class="ph ph-eye"></i> Najwięcej wyświetleń</div>
+                            <div class="sort-option" onclick="sortGrid('match', 'Może Ci się spodobać')"><i class="ph ph-star"></i> Może Ci się spodobać</div>
+                            <div class="sort-option" onclick="sortGrid('date', 'Od daty dodania')"><i class="ph ph-clock"></i> Od daty dodania</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-grid" id="videoGrid" style="margin-top: 24px;">
+                    <div class="vid-card" data-views="142000" data-match="4.9" data-date="2024-03-01" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">0:58</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.9</div>
+                            <div class="top-badge"><i class="ph-fill ph-medal"></i> Top #1</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Zrozumieć Kosmos cz. 1: Wielki Wybuch. Skąd się wzięliśmy?</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Astro_Anna</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 142k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" data-views="98000" data-match="4.8" data-date="2024-02-28" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-galaxy-with-stars-and-nebula-in-space-2605-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">1:20</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.8</div>
+                            <div class="top-badge"><i class="ph-fill ph-medal"></i> Top #2</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Co znajduje się wewnątrz Czarnej Dziury? Horyzont zdarzeń.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Astro_Anna</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 98k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" data-views="85000" data-match="4.9" data-date="2024-02-15" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-connection-with-particles-10902-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">1:15</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.9</div>
+                            <div class="top-badge"><i class="ph-fill ph-medal"></i> Top #3</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Krótka historia mechaniki kwantowej - Paradoks Kota Schrödingera.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Fizyka_Pro</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 85k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" data-views="72000" data-match="4.7" data-date="2024-03-05" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">0:45</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.7</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Dlaczego niebo jest niebieskie? Optyka atmosferyczna.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Dawid_Tech</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 72k</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                     <div class="vid-card" data-views="65000" data-match="4.2" data-date="2024-01-20" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-galaxy-with-stars-and-nebula-in-space-2605-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">1:42</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.2</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Jak działa grawitacja wg Einsteina? Zakrzywienie czasoprzestrzeni.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Astro_Anna</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 65k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" data-views="54000" data-match="4.5" data-date="2024-03-02" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-connection-with-particles-10902-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">1:05</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.5</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Dlaczego Pluton nie jest już planetą? Definicje IAU.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Kasia.Study</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 54k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" data-views="41000" data-match="4.6" data-date="2024-02-10" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1506443432602-ac2fcd6f54e0?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">1:55</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.6</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Czy podróże w czasie są możliwe? Teoria Względności.</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Fizyka_Pro</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 41k</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vid-card" data-views="32000" data-match="4.4" data-date="2024-03-08" onclick="window.location.href='tiktokseria.html'">
+                        <div class="vid-thumb-wrapper">
+                            <img src="https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=400&q=80" class="vid-thumb" alt="Wideo">
+                            <video class="vid-preview" src="https://assets.mixkit.co/videos/preview/mixkit-galaxy-with-stars-and-nebula-in-space-2605-large.mp4" muted loop playsinline></video>
+                            <div class="vid-overlay-play"><div class="play-circle"><i class="ph-fill ph-play"></i></div></div>
+                            <div class="vid-duration">0:50</div>
+                            <div class="vid-match"><i class="ph-fill ph-star"></i> 4.4</div>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">Ciemna materia i ciemna energia w pigułce. Czego nie widzimy?</div>
+                            <div class="vid-meta">
+                                <div class="vid-creator">
+                                    <div class="vid-creator-pic" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80');"></div>
+                                    <span class="vid-creator-name">@Astro_Anna</span>
+                                </div>
+                                <div class="vid-views"><i class="ph-fill ph-eye"></i> 32k</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="creatorsView" style="display: none;">
+                
+                <div class="creators-list-wrapper">
+                    
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank rank-1"><i class="ph-fill ph-medal"></i></div>
+                            <div class="cli-avatar-wrap"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80');"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Anna Kowalska</div>
+                                <div class="cli-handle">@Astro_Anna</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">1.2M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">45M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">145</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank rank-2"><i class="ph-fill ph-medal"></i></div>
+                            <div class="cli-avatar-wrap"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=200&q=80');"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Michał Fizyk</div>
+                                <div class="cli-handle">@Fizyka_Pro</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">890K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">22M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">312</span></div>
+                        </div>
+                        <button class="cli-action-btn following">Obserwujesz</button>
+                    </div>
+
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank rank-3"><i class="ph-fill ph-medal"></i></div>
+                            <div class="cli-avatar-wrap"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80');"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Dawid Nowak</div>
+                                <div class="cli-handle">@Dawid_Tech</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">650K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">18M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">98</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank">4</div>
+                            <div class="cli-avatar-wrap" style="background: transparent;"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80'); border-color: var(--glass-border);"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Kasia Study</div>
+                                <div class="cli-handle">@Kasia.Study</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">420K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">11M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">210</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+                    
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank">5</div>
+                            <div class="cli-avatar-wrap" style="background: transparent;"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=200&q=80'); border-color: var(--glass-border);"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Piotr Astrolab</div>
+                                <div class="cli-handle">@Piotr_Astro</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">380K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">9M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">85</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank">6</div>
+                            <div class="cli-avatar-wrap" style="background: transparent;"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80'); border-color: var(--glass-border);"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Ewa Kosmos</div>
+                                <div class="cli-handle">@Ewa_Space</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">310K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">7.5M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">120</span></div>
+                        </div>
+                        <button class="cli-action-btn following">Obserwujesz</button>
+                    </div>
+                    
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank">7</div>
+                            <div class="cli-avatar-wrap" style="background: transparent;"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'); border-color: var(--glass-border);"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Marta Science</div>
+                                <div class="cli-handle">@ScienceMarta</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">290K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">5M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">60</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank">8</div>
+                            <div class="cli-avatar-wrap" style="background: transparent;"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'); border-color: var(--glass-border);"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Kamil Gwiazda</div>
+                                <div class="cli-handle">@Kamil_Stars</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">250K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">4.2M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">110</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank">9</div>
+                            <div class="cli-avatar-wrap" style="background: transparent;"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=200&q=80'); border-color: var(--glass-border);"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Tomek Newton</div>
+                                <div class="cli-handle">@NewtonEdu</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">210K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">3M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">45</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+
+                    <div class="creator-list-item">
+                        <div class="cli-left">
+                            <div class="cli-rank">10</div>
+                            <div class="cli-avatar-wrap" style="background: transparent;"><div class="cli-avatar" style="background-image: url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80'); border-color: var(--glass-border);"></div></div>
+                            <div class="cli-info">
+                                <div class="cli-name">Olek Galaktyka</div>
+                                <div class="cli-handle">@Olek_Galaxy</div>
+                            </div>
+                        </div>
+                        <div class="cli-stats">
+                            <div class="cli-stat"><i class="ph-fill ph-users-three"></i> <span class="hidden-mobile">180K</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-heart"></i> <span class="hidden-mobile">2.1M</span></div>
+                            <div class="cli-stat"><i class="ph-fill ph-film-strip"></i> <span class="hidden-mobile">55</span></div>
+                        </div>
+                        <button class="cli-action-btn">Obserwuj</button>
+                    </div>
+
+                    <button class="load-more-btn">Załaduj kolejnych twórców (11-20) <i class="ph ph-caret-down"></i></button>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const textSpan = document.getElementById('expandText');
+            sidebar.classList.toggle('expanded');
+            textSpan.textContent = sidebar.classList.contains('expanded') ? "Zwiń" : "Rozwiń";
+        }
+        
+        function updateClock() {
+            const now = new Date();
+            const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+            document.getElementById('live-clock').textContent = `${now.getDate()} ${months[now.getMonth()]}, ${days[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+        
+// --- AUTOMATYCZNY MOTYW OPARTY NA ZEGARZE (5:00 - 18:00) ---
+        
+        function applyTimeTheme() {
+            const hour = new Date().getHours();
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle'); // Dla zakładki ustawień
+
+            // Od 5:00 do 17:59 jest dzień. Od 18:00 do 4:59 jest noc.
+            const isDaytime = hour >= 5 && hour < 18;
+            const targetTheme = isDaytime ? 'light' : 'dark';
+
+            // Zmieniamy tryb tylko wtedy, gdy różni się od docelowego
+            if (htmlEl.getAttribute('data-theme') !== targetTheme) {
+                htmlEl.setAttribute('data-theme', targetTheme);
+
+                // Aktualizacja ikonki słońce/księżyc
+                if (targetTheme === 'light') {
+                    if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon');
+                    if(mainToggle) mainToggle.checked = false;
+                } else {
+                    if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun');
+                    if(mainToggle) mainToggle.checked = true;
+                }
+            }
+        }
+
+        // 1. Sprawdź czas i ustaw motyw od razu podczas ładowania strony (brak mrugania ekranu)
+        applyTimeTheme();
+
+        // 2. Sprawdzaj czas co minutę (jeśli wybije 18:00, strona sama przyciemni się na żywo!)
+        setInterval(applyTimeTheme, 60000);
+
+        // 3. Po całkowitym załadowaniu strony zaktualizuj też ikonki
+        document.addEventListener('DOMContentLoaded', applyTimeTheme);
+
+        // 4. Przycisk ręczny nadal działa (dla osób, które chcą zmienić motyw na chwilę)
+        function toggleTheme(fromCheckbox = false) {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle');
+            
+            if (htmlEl.getAttribute('data-theme') === 'light') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = true;
+            } else {
+                htmlEl.setAttribute('data-theme', 'light');
+                if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = false;
+            }
+        }
+
+        // --- SKRYPT DO ZAKŁADEK (Wideo / Twórcy) ---
+        function switchTab(tab) {
+            document.getElementById('tab-shorts').classList.remove('active');
+            document.getElementById('tab-creators').classList.remove('active');
+            
+            if(tab === 'shorts') {
+                document.getElementById('tab-shorts').classList.add('active');
+                document.getElementById('shortsView').style.display = 'block';
+                document.getElementById('creatorsView').style.display = 'none';
+            } else {
+                document.getElementById('tab-creators').classList.add('active');
+                document.getElementById('shortsView').style.display = 'none';
+                document.getElementById('creatorsView').style.display = 'flex'; // Fix: Poprawione na flex
+            }
+        }
+
+        // --- SKRYPT DO SORTOWANIA ---
+        function toggleSortMenu(event) {
+            event.stopPropagation();
+            document.getElementById('sortMenu').classList.toggle('show');
+        }
+
+        document.addEventListener('click', function(e) {
+            if(!e.target.closest('.sort-dropdown-container')) {
+                const menu = document.getElementById('sortMenu');
+                if(menu) menu.classList.remove('show');
+            }
+        });
+
+        function sortGrid(criteria, textLabel) {
+            document.getElementById('currentSortText').innerText = textLabel;
+            document.getElementById('sortMenu').classList.remove('show');
+            
+            const grid = document.getElementById('videoGrid');
+            const cards = Array.from(grid.querySelectorAll('.vid-card'));
+            
+            cards.forEach(card => card.style.opacity = '0');
+            
+            setTimeout(() => {
+                cards.sort((a, b) => {
+                    if(criteria === 'views') {
+                        return parseInt(b.dataset.views) - parseInt(a.dataset.views);
+                    } else if(criteria === 'match') {
+                        return parseFloat(b.dataset.match) - parseFloat(a.dataset.match);
+                    } else if(criteria === 'date') {
+                        return new Date(b.dataset.date) - new Date(a.dataset.date);
+                    }
+                });
+                
+                cards.forEach(card => grid.appendChild(card));
+                
+                setTimeout(() => {
+                    cards.forEach(card => card.style.opacity = '1');
+                }, 50);
+            }, 300);
+        }
+
+        // --- SKRYPT DLA HOVER VIDEO PREVIEW (2 SECONDS) ---
+        let hoverTimers = new Map();
+
+        document.querySelectorAll('.vid-card').forEach((card, index) => {
+            const video = card.querySelector('.vid-preview');
+            if (!video) return;
+
+            card.addEventListener('mouseenter', () => {
+                const timer = setTimeout(() => {
+                    card.classList.add('playing-preview');
+                    video.play().catch(e => console.warn("Autoplay wideo zablokowany", e));
+                }, 2000); 
+                hoverTimers.set(index, timer);
+            });
+
+            card.addEventListener('mouseleave', () => {
+                clearTimeout(hoverTimers.get(index));
+                if (card.classList.contains('playing-preview')) {
+                    card.classList.remove('playing-preview');
+                    video.pause();
+                    video.currentTime = 0;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

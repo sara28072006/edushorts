@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShorts - Transmisja Na Żywo</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ZMIENNE --- */
+        :root {
+            --bg-base: #F0F0F5; --text-dark: #1D1D1F; --text-gray: #86868B; --text-muted: #A1A1A6; --logo-base: #1E293B; 
+            --glass-bg: rgba(255, 255, 255, 0.15); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.08); 
+            --ultra-glass-bg: rgba(255, 255, 255, 0.05); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 40px rgba(0, 0, 0, 0.05);
+            --icon-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(255, 255, 255, 0.9); --brand-accent: #7C9EFF;
+            --brand-gradient: linear-gradient(135deg, var(--brand-accent), #8B5CF6);
+            --success-color: #34C759; --error-color: #FF3B30; 
+            --live-color: #FF6B6B; 
+            --gold: #F59E0B;
+
+            --spring-easing: cubic-bezier(0.32, 0.72, 0, 1); --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0F1115; --text-dark: #F5F5F7; --text-gray: #A1A1A6; --text-muted: #6E6E73; --logo-base: #C1C1C5; 
+            --glass-bg: rgba(30, 30, 32, 0.4); --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 12px 40px rgba(0, 0, 0, 0.5); 
+            --ultra-glass-bg: rgba(15, 15, 18, 0.3); --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+            --icon-bg: rgba(255, 255, 255, 0.08); --hover-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        ::-webkit-scrollbar { width: 4px; height: 0px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        
+        body { background-color: var(--bg-base); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.5s var(--spring-easing); position: relative; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.04; z-index: 100; pointer-events: none; }
+        
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.7; animation: float 25s infinite alternate var(--spring-easing); }
+        .blob-1 { width: 50vw; height: 50vw; background: rgba(124, 158, 255, 0.15); top: -20%; left: -10%; } 
+        .blob-2 { width: 45vw; height: 45vw; background: rgba(139, 92, 246, 0.15); bottom: -15%; right: 10%; animation-delay: -3s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(4%, 6%) scale(1.05); } }
+
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(60px) saturate(180%); -webkit-backdrop-filter: blur(60px) saturate(180%); border: none; box-shadow: var(--glass-shadow); }
+        .ultra-glass { background: var(--ultra-glass-bg); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border: none; box-shadow: var(--ultra-glass-shadow); }
+
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; height: 100px; z-index: 10; flex-shrink: 0; gap: 20px; }
+        .logo { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; width: 250px; color: var(--logo-base); transition: color 0.5s ease; display: flex; align-items: center; flex-shrink: 0;}
+        .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .kern-h { margin-left: -1.5px; margin-right: -2px; } .play-o { font-size: 0.75em; margin: 0 -3px 0 -2px; display: inline-block; padding: 2px; vertical-align: baseline; transform: translateY(4px); } .kern-r { margin-left: -1px; } .kern-ts { margin-left: 1px; } 
+        
+        .search-container { flex: 1; display: flex; justify-content: center; padding-right: 40px; }
+        .search-bar { border-radius: 16px; padding: 10px 20px; width: 580px; max-width: 100%; display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text; }
+        .search-bar:hover { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 25px rgba(255, 255, 255, 0.1), var(--ultra-glass-shadow); }
+        [data-theme="light"] .search-bar:hover { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--ultra-glass-shadow); }
+        .search-bar:focus-within { background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 0 0 2px rgba(124, 158, 255, 0.5), var(--glass-shadow); border-color: transparent; }
+        [data-theme="light"] .search-bar:focus-within { background: #fff; }
+        .search-bar i { color: var(--text-muted); font-size: 18px; margin-left: 4px; }
+        .search-bar input { background: transparent; border: none; outline: none; margin-left: 12px; width: 100%; font-size: 14px; color: var(--text-dark); font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+        
+        .header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; width: 100%; max-width: 250px;}
+        .icon-btn { background-color: var(--icon-bg); width: 42px; height: 42px; min-width: 42px; min-height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-dark); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 18px; flex-shrink: 0;}
+        .icon-btn:hover { background-color: var(--hover-bg); transform: scale(1.06); }
+        
+        .profile-section { display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 20px; border-radius: 40px; cursor: pointer; background-color: var(--icon-bg); transition: all 0.2s ease; flex-shrink: 0;}
+        .profile-section:hover { background-color: var(--hover-bg); transform: scale(1.02); }
+        .date-info-flat { font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; letter-spacing: 0.3px; }
+        .profile-pic { width: 34px; height: 34px; background: linear-gradient(135deg, #E2E2E2, #CFCFCF); border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+
+        /* --- SIDEBAR --- */
+        main { display: flex; flex: 1; padding: 0 40px 20px 40px; gap: 30px; align-items: stretch; overflow: hidden; }
+        .sidebar-container { width: 250px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;}
+        .sidebar { width: 100%; border-radius: 28px; padding: 24px 16px; transition: all 0.6s var(--spring-easing); overflow-y: auto; scrollbar-width: none;}
+        .sidebar-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px; margin-bottom: 12px; margin-top: 5px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text-gray); font-weight: 500; font-size: 14px; margin-bottom: 6px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item i { width: 20px; text-align: center; font-size: 20px; transition: transform 0.2s; }
+        
+        .nav-item.active { background-color: var(--icon-bg); color: var(--brand-accent); font-weight: 600; box-shadow: var(--glass-shadow); }
+        .nav-item:hover:not(.active) { background-color: var(--hover-bg); color: var(--text-dark); }
+        
+        .hidden-menu-items { max-height: 500px; opacity: 1; overflow: hidden; transition: all 0.6s var(--spring-easing); margin-top: 6px;}
+
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 12px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; align-self: flex-start; }
+        .back-btn span, .back-btn i { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; font-size: 14px; }
+        .back-btn:hover { background: var(--hover-bg); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+        /* --- LIVE LAYOUT (WIDEO + PANELE + CZAT) --- */
+        .live-wrapper { flex: 1; display: flex; gap: 24px; height: 100%; transition: all 0.5s var(--spring-easing); }
+        
+        /* ODTWARZACZ WIDEO */
+        .player-section { flex: 1; min-width: 400px; position: relative; border-radius: 32px; overflow: hidden; background: #000; box-shadow: 0 30px 60px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1); display: flex; flex-direction: column; transition: all 0.5s var(--spring-easing); }
+        
+        /* ZMIANA: Style dedykowane dla Pełnego Ekranu */
+        .player-section:fullscreen {
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        .player-section:fullscreen .video-feed {
+            object-fit: contain; /* Wideo zachowuje swoje naturalne proporcje, nie jest ucinane */
+            background-color: #000;
+        }
+        .player-section:fullscreen .live-action-bar { right: 40px; } /* Lekkie odsunięcie guziczków od krawędzi w fullscreenie */
+
+        .video-feed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+        .player-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 15%, transparent 70%, rgba(0,0,0,0.8) 100%); z-index: 2; pointer-events: none; }
+        
+        .hearts-container { position: absolute; bottom: 80px; right: 40px; width: 60px; height: 300px; z-index: 5; pointer-events: none; overflow: visible; }
+        .floating-heart { position: absolute; bottom: 0; left: 50%; font-size: 24px; opacity: 1; transform: translateX(-50%); animation: floatUp 2.5s ease-in forwards; text-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 1; }
+            50% { transform: translate(calc(-50% + var(--drift)), -150px) scale(1.2); opacity: 0.8; }
+            100% { transform: translate(calc(-50% - var(--drift)), -300px) scale(1); opacity: 0; }
+        }
+
+        .player-top-bar { position: absolute; top: 24px; left: 24px; right: 24px; z-index: 10; display: flex; justify-content: space-between; align-items: flex-start; }
+        
+        .creator-badge { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); padding: 6px 16px 6px 6px; border-radius: 40px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+        .creator-avatar { width: 36px; height: 36px; border-radius: 50%; background: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80') center/cover; border: 2px solid var(--brand-accent); }
+        .creator-info { display: flex; flex-direction: column; }
+        .creator-name { color: #fff; font-size: 14px; font-weight: 700; }
+        .creator-sub { color: rgba(255,255,255,0.7); font-size: 11px; font-weight: 500; }
+        .follow-btn { background: var(--brand-gradient); color: #fff; border: none; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-left: 10px; cursor: pointer; transition: 0.2s; }
+        .follow-btn:hover { transform: scale(1.05); }
+
+        .live-stats { display: flex; gap: 10px; }
+        .live-indicator { display: flex; align-items: center; gap: 6px; background: rgba(255, 107, 107, 0.9); color: #fff; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; letter-spacing: 1px; box-shadow: 0 0 15px rgba(255, 107, 107, 0.5); animation: pulse-live 2s infinite; }
+        @keyframes pulse-live { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); } }
+        .viewers-badge { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); color: #fff; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+
+        /* Boczny panel narzędzi na wideo */
+        .live-action-bar {
+            position: absolute; right: 24px; bottom: 40px; z-index: 10;
+            display: flex; flex-direction: column; gap: 18px; align-items: center;
+        }
+        .action-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+        .live-action-btn {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            display: flex; justify-content: center; align-items: center;
+            color: #fff; font-size: 22px; transition: 0.2s;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+        }
+        .live-action-btn:hover { background: rgba(0,0,0,0.7); transform: scale(1.1); }
+        .live-wrapper.notes-active .btn-edunotes { background: var(--brand-gradient); box-shadow: 0 4px 15px rgba(124, 158, 255, 0.5); }
+        .live-wrapper.quiz-active .btn-quiz { background: var(--brand-gradient); box-shadow: 0 4px 15px rgba(124, 158, 255, 0.5); }
+        .action-item span { color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+
+        .player-bottom-bar { position: absolute; bottom: 24px; left: 24px; right: 90px; z-index: 10; display: flex; flex-direction: column; gap: 12px; }
+        .live-title { color: #fff; font-size: 22px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.5); line-height: 1.3;}
+        .live-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .live-tag { background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 12px; }
+
+        /* --- ZAKŁADKI WYSUWANE Z ODTWARZACZA (NOTATKI I QUIZ) --- */
+        .side-panel {
+            width: 0; opacity: 0; transition: all 0.5s var(--spring-easing);
+            background: var(--ultra-glass-bg); backdrop-filter: blur(60px); -webkit-backdrop-filter: blur(60px);
+            border-radius: 32px; box-shadow: var(--glass-shadow); overflow: hidden;
+            display: none; flex-direction: column; flex-shrink: 0;
+        }
+        .live-wrapper.notes-active #eduNotesSidebar { display: flex; width: 340px; opacity: 1; padding: 20px 24px; }
+        .live-wrapper.quiz-active #liveQuizSidebar { display: flex; width: 340px; opacity: 1; padding: 20px 24px; }
+        
+        .side-header { padding: 0 0 16px 0; display: flex; justify-content: space-between; align-items: center; }
+        .side-title { font-size: 15px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        
+        /* EduNotes Styles */
+        .ai-notes-box { display: flex; justify-content: space-between; align-items: center; background: rgba(124, 158, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(124, 158, 255, 0.3); padding: 12px 16px; border-radius: 16px; margin-bottom: 15px; }
+        [data-theme="light"] .ai-notes-box { background: rgba(124, 158, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(124, 158, 255, 0.2); }
+        .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0;}
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(161, 161, 166, 0.3); transition: .4s; border-radius: 24px; }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s var(--spring-bounce); border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        input:checked + .toggle-slider { background-color: var(--brand-accent); }
+        input:checked + .toggle-slider:before { transform: translateX(20px); }
+        .ai-listening-indicator { display: none; align-items: center; gap: 8px; color: var(--brand-accent); font-size: 12px; font-weight: 600; margin-bottom: 10px;}
+        .ai-spinner { width: 14px; height: 14px; border: 2px solid rgba(124, 158, 255, 0.3); border-top-color: var(--brand-accent); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .notes-toolbar { display: flex; gap: 8px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(161,161,166,0.2); }
+        .format-btn { background: none; border: none; color: var(--text-gray); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-family: serif; font-size: 16px;}
+        .format-btn:hover { background: var(--hover-bg); color: var(--text-dark); }
+        .editor-area { flex-grow: 1; background: transparent; border: none; color: var(--text-dark); font-family: inherit; font-size: 14px; line-height: 1.6; resize: none; outline: none; padding-right: 5px; }
+        .editor-area::placeholder { color: var(--text-muted); }
+
+        /* Quiz Styles */
+        .quiz-progress { margin-bottom: 15px; }
+        .quiz-progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; margin-bottom: 6px;}
+        .quiz-progress-fill { height: 100%; background: var(--brand-gradient); transition: width 0.4s var(--spring-bounce); }
+        .quiz-progress-text { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+        .quiz-question { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 18px; line-height: 1.4; }
+        .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .quiz-option { background: var(--icon-bg); box-shadow: var(--glass-shadow); color: var(--text-dark); padding: 12px 16px; border-radius: 14px; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .quiz-option:hover { background: var(--hover-bg); transform: scale(0.99); }
+        .quiz-option.selected { box-shadow: inset 0 0 0 2px var(--brand-accent); background: rgba(124, 158, 255, 0.15); }
+        .quiz-option.correct { box-shadow: inset 0 0 0 2px var(--success-color); background: rgba(52, 199, 89, 0.15); color: var(--success-color); }
+        .quiz-option.wrong { box-shadow: inset 0 0 0 2px var(--error-color); background: rgba(255, 59, 48, 0.15); color: var(--error-color); }
+        .icon-state { font-size: 18px; }
+        
+        .open-input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--icon-bg); color: var(--text-dark); font-size: 14px; outline: none; transition: 0.3s; font-family: inherit;}
+        .open-input:focus { box-shadow: inset 0 0 0 2px var(--brand-accent); }
+        .open-input.correct { box-shadow: inset 0 0 0 2px var(--success-color); background: rgba(52, 199, 89, 0.15); }
+        .open-input.wrong { box-shadow: inset 0 0 0 2px var(--error-color); background: rgba(255, 59, 48, 0.15); }
+
+        .quiz-check-btn { background: var(--brand-gradient); color: #fff; border: none; padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px rgba(124, 158, 255, 0.3); margin-top: auto; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .quiz-check-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124, 158, 255, 0.4); }
+        .quiz-check-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; background: var(--text-gray);}
+
+        #quizSummaryArea { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; opacity: 0; transition: opacity 0.4s; }
+        .quiz-score-circle { width: 75px; height: 75px; border-radius: 50%; background: rgba(124, 158, 255, 0.1); display: flex; justify-content: center; align-items: center; box-shadow: inset 0 0 0 2px var(--brand-accent); font-size: 24px; font-weight: 700; color: var(--brand-accent); margin-bottom: 8px;}
+
+        /* --- PANEL CZATU NA ŻYWO (Prawa strona) --- */
+        .chat-section { width: 340px; display: flex; flex-direction: column; background: var(--ultra-glass-bg); backdrop-filter: blur(60px); -webkit-backdrop-filter: blur(60px); border-radius: 32px; box-shadow: var(--glass-shadow); overflow: hidden; flex-shrink: 0; }
+        
+        .chat-header { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .chat-title { font-size: 15px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .chat-title i { color: var(--brand-accent); font-size: 18px; }
+        
+        .chat-messages { flex: 1; padding: 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+        
+        .chat-msg { display: flex; gap: 12px; animation: slideIn 0.3s ease forwards; opacity: 0; transform: translateX(10px); }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+        
+        .chat-avatar { width: 28px; height: 28px; border-radius: 50%; background-color: #555; background-size: cover; flex-shrink: 0; }
+        .chat-text-area { display: flex; flex-direction: column; gap: 2px; }
+        .chat-user { font-size: 12px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .chat-text { font-size: 13.5px; color: var(--text-dark); line-height: 1.4; word-break: break-word; }
+        
+        .chat-msg.highlight { background: linear-gradient(135deg, rgba(124, 158, 255, 0.15), rgba(139, 92, 246, 0.15)); padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(124, 158, 255, 0.3); }
+
+        .chat-msg.question { 
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.1)); 
+            border-left: 3px solid var(--gold); padding: 10px 14px; border-radius: 8px 16px 16px 8px; 
+        }
+        .chat-msg.question .chat-user { color: var(--gold); }
+        .chat-msg.question .chat-user::after { content: 'PYTANIE'; background: var(--gold); color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 10px; letter-spacing: 0.5px;}
+
+        .chat-input-area { padding: 16px 20px 24px 20px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 12px; }
+        .quick-reactions { display: flex; gap: 12px; justify-content: center; }
+        .react-btn { background: var(--icon-bg); border: none; font-size: 20px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; transition: 0.2s var(--spring-bounce); display: flex; justify-content: center; align-items: center; box-shadow: var(--glass-shadow); }
+        .react-btn:hover { transform: scale(1.15); background: var(--hover-bg); }
+        
+        .input-row { display: flex; gap: 8px; align-items: center; }
+        
+        .qna-toggle {
+            background: var(--icon-bg); border: 1px solid transparent; color: var(--text-gray);
+            width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: 0.3s; flex-shrink: 0; font-size: 20px; box-shadow: var(--glass-shadow);
+        }
+        .qna-toggle:hover { background: var(--hover-bg); color: var(--text-dark); }
+        .qna-toggle.active { background: rgba(245, 158, 11, 0.15); color: var(--gold); border-color: rgba(245, 158, 11, 0.5); box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);}
+
+        .chat-input { flex: 1; background: var(--icon-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 12px 14px; color: var(--text-dark); font-size: 13px; font-family: inherit; outline: none; transition: 0.3s; width: 100%; box-shadow: var(--glass-shadow);}
+        .chat-input:focus { box-shadow: inset 0 0 0 2px var(--brand-accent); }
+        .chat-input::placeholder { color: var(--text-muted); }
+        
+        .send-btn { 
+            width: 40px; height: 40px; border-radius: 50%; 
+            background: rgba(161, 161, 166, 0.2); color: var(--text-muted); 
+            border: none; display: flex; justify-content: center; align-items: center; 
+            font-size: 18px; cursor: default; transition: 0.3s; flex-shrink: 0;
+        }
+        .send-btn.active { background: var(--brand-gradient); color: #fff; cursor: pointer; box-shadow: 0 4px 15px rgba(124, 158, 255, 0.3); }
+        .send-btn.active:hover { transform: scale(1.05); }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <header>
+        <div class="logo">Edu<span class="brand-text">S</span><span class="brand-text kern-h">h</span><i class="ph-fill ph-play-circle play-o brand-text"></i><span class="brand-text kern-r">r</span><span class="brand-text kern-ts">ts</span></div>
+        <div class="search-container">
+            <div class="search-bar ultra-glass">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Szukaj pojęć, lekcji, tagów...">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn glass-panel" onclick="toggleTheme()" id="themeBtn"><i class="ph ph-sun"></i></button>
+            <button class="icon-btn glass-panel"><i class="ph ph-bell"></i></button>
+            <div class="profile-section glass-panel">
+                <div class="date-info-flat" id="live-clock">-- -- ----, --:--</div>
+                <div class="profile-pic"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="sidebar-container">
+            <aside class="sidebar ultra-glass" id="sidebarMenu">
+                <div class="sidebar-title">Menu</div>
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a>
+                <a href="polecane.html" class="nav-item"><i class="ph ph-fire"></i> Polecane</a>
+                <a href="kategorie.html" class="nav-item"><i class="ph ph-shapes"></i> Kategorie</a>
+                <a href="ulubione.html" class="nav-item"><i class="ph ph-heart"></i> Ulubione</a>
+                <a href="live.html" class="nav-item active"><i class="ph-fill ph-broadcast"></i> Live</a>
+                
+                <div class="hidden-menu-items">
+                    <a href="#" class="nav-item"><i class="ph ph-clock-counter-clockwise"></i> Historia</a>
+                    <a href="#" class="nav-item"><i class="ph ph-user"></i> Profil</a>
+                    <a href="#" class="nav-item"><i class="ph ph-gear"></i> Ustawienia</a>
+                </div>
+            </aside>
+            <a href="live.html" class="back-btn glass-panel"><i class="ph ph-arrow-left"></i><span>Wróć do Live</span></a>
+        </div>
+
+        <div class="live-wrapper" id="mainLiveWrapper">
+            
+            <div class="player-section">
+                <video class="video-feed" src="https://assets.mixkit.co/videos/preview/mixkit-teacher-writing-math-equations-on-a-whiteboard-4254-large.mp4" autoplay muted loop playsinline></video>
+                <div class="player-overlay"></div>
+                
+                <div class="hearts-container" id="heartsContainer"></div>
+
+                <div class="player-top-bar">
+                    <div class="creator-badge">
+                        <div class="creator-avatar"></div>
+                        <div class="creator-info">
+                            <span class="creator-name">Kasia.Study</span>
+                            <span class="creator-sub">Matematyka & Nauka</span>
+                        </div>
+                        <button class="follow-btn">Obserwuj</button>
+                    </div>
+
+                    <div class="live-stats">
+                        <div class="viewers-badge"><i class="ph-fill ph-users"></i> <span id="viewerCount">3,241</span></div>
+                        <div class="live-indicator"><i class="ph-fill ph-record"></i> LIVE</div>
+                    </div>
+                </div>
+
+                <div class="live-action-bar">
+                    <div class="action-item" onclick="toggleEduNotes()">
+                        <div class="live-action-btn btn-edunotes"><i class="ph ph-brain"></i></div>
+                        <span>EduNotes</span>
+                    </div>
+                    <div class="action-item" onclick="toggleLiveQuiz()">
+                        <div class="live-action-btn btn-quiz"><i class="ph ph-list-checks"></i></div>
+                        <span>Quiz Live</span>
+                    </div>
+                    <div class="action-item">
+                        <div class="live-action-btn"><i class="ph ph-share-fat"></i></div>
+                        <span>Udostępnij</span>
+                    </div>
+                    <div class="action-item" onclick="toggleFullScreen()">
+                        <div class="live-action-btn"><i class="ph ph-corners-out" id="fullscreenIcon"></i></div>
+                        <span>Pełny ekran</span>
+                    </div>
+                </div>
+
+                <div class="player-bottom-bar">
+                    <div class="live-tags">
+                        <span class="live-tag">#matematyka</span>
+                        <span class="live-tag">#matura2025</span>
+                        <span class="live-tag">#studywithme</span>
+                    </div>
+                    <h2 class="live-title">Wielka Powtórka z Matematyki. Ostatnie szlify przed maturą! 📚✍️</h2>
+                </div>
+            </div>
+
+            <div class="side-panel" id="eduNotesSidebar">
+                <div class="side-header">
+                    <div class="side-title"><i class="ph-fill ph-brain" style="color: var(--brand-accent); font-size:18px;"></i> EduNotes</div>
+                    <i class="ph ph-x" style="color: var(--text-gray); cursor: pointer; font-size: 20px;" onclick="toggleEduNotes()"></i>
+                </div>
+                <div class="ai-notes-box">
+                    <div>
+                        <div style="font-weight:600; font-size:13px; color:var(--text-dark); display:flex; align-items:center; gap:6px;">✨ Auto-Notatki AI</div>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">AI na bieżąco spisuje wiedzę.</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="aiNotesToggle" onchange="toggleAINotes(this)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="ai-listening-indicator" id="aiListening"><div class="ai-spinner"></div> Edu AI nasłuchuje live...</div>
+                <div class="notes-toolbar">
+                    <button class="format-btn"><b>B</b></button>
+                    <button class="format-btn"><i>I</i></button>
+                    <button class="format-btn"><u style="text-decoration:underline;">U</u></button>
+                    <button class="format-btn"><i class="ph ph-list-bullets" style="font-size: 18px;"></i></button>
+                </div>
+                <textarea class="editor-area" id="liveNotesArea" placeholder="Zacznij pisać lub pozwól działać AI..."></textarea>
+            </div>
+
+            <div class="side-panel" id="liveQuizSidebar">
+                <div class="side-header">
+                    <div class="side-title"><i class="ph-fill ph-list-checks" style="color: var(--brand-accent); font-size:18px;"></i> Quiz od Prowadzącego</div>
+                    <i class="ph ph-x" style="color: var(--text-gray); cursor: pointer; font-size: 20px;" onclick="toggleLiveQuiz()"></i>
+                </div>
+                
+                <div id="quizActiveArea" style="display:flex; flex-direction:column; flex:1;">
+                    <div class="quiz-progress">
+                        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressBar"></div></div>
+                        <div class="quiz-progress-text" id="quizProgressText">Pytanie 1 z 5</div>
+                    </div>
+                    
+                    <div class="quiz-question" id="quizQuestionText">Ładowanie...</div>
+                    
+                    <div class="quiz-options" id="quizOptionsContainer">
+                        </div>
+                    
+                    <div id="openAnswerFeedback" style="display:none; font-size: 13px; font-weight: 500; padding: 0 5px; margin-bottom: 10px;"></div>
+                    
+                    <button class="quiz-check-btn" id="checkQuizBtn" onclick="handleLiveQuizButton()" disabled>Sprawdź odpowiedź</button>
+                </div>
+
+                <div id="quizSummaryArea">
+                    <div class="quiz-score-circle" id="finalScoreText">5/5</div>
+                    <div style="font-size: 18px; font-weight: 600; margin-top: 5px; color: var(--text-dark);">Koniec Quizu!</div>
+                    <div style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px; max-width: 90%;">Świetnie Ci idzie. Wyniki zostały przesłane do prowadzącego.</div>
+                    <button class="quiz-check-btn" onclick="toggleLiveQuiz()">Zamknij Quiz</button>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <div class="chat-header">
+                    <div class="chat-title"><i class="ph-fill ph-chats-teardrop"></i> Czat na żywo</div>
+                    <i class="ph ph-dots-three" style="color: var(--text-gray); cursor: pointer; font-size: 20px;"></i>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-msg">
+                        <div class="chat-avatar" style="background-image: url('https://i.pravatar.cc/100?img=1');"></div>
+                        <div class="chat-text-area">
+                            <span class="chat-user">Tomek_99</span>
+                            <span class="chat-text">Cześć wszystkim! Zaczynamy równania?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <div class="quick-reactions">
+                        <button class="react-btn" onclick="spawnHeart('👍')">👍</button>
+                        <button class="react-btn" onclick="spawnHeart('🔥')">🔥</button>
+                        <button class="react-btn" onclick="spawnHeart('🤯')">🤯</button>
+                        <button class="react-btn" style="color: var(--live-color);" onclick="spawnHeart('❤️')"><i class="ph-fill ph-heart"></i></button>
+                    </div>
+                    
+                    <div class="input-row">
+                        <button class="qna-toggle" id="qnaToggleBtn" onclick="toggleQuestionMode()" title="Zadaj Pytanie Prowadzącemu"><i class="ph-bold ph-question"></i></button>
+                        <input type="text" class="chat-input" id="myChatInput" placeholder="Napisz coś..." oninput="checkChatInput()" onkeypress="handleEnter(event)">
+                        <button class="send-btn" id="sendChatBtn" onclick="sendMyMessage()"><i class="ph-bold ph-paper-plane-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+            document.getElementById('live-clock').textContent = `${now.getDate()} ${months[now.getMonth()]}, ${days[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+// --- AUTOMATYCZNY MOTYW OPARTY NA ZEGARZE (5:00 - 18:00) ---
+        
+        function applyTimeTheme() {
+            const hour = new Date().getHours();
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle'); // Dla zakładki ustawień
+
+            // Od 5:00 do 17:59 jest dzień. Od 18:00 do 4:59 jest noc.
+            const isDaytime = hour >= 5 && hour < 18;
+            const targetTheme = isDaytime ? 'light' : 'dark';
+
+            // Zmieniamy tryb tylko wtedy, gdy różni się od docelowego
+            if (htmlEl.getAttribute('data-theme') !== targetTheme) {
+                htmlEl.setAttribute('data-theme', targetTheme);
+
+                // Aktualizacja ikonki słońce/księżyc
+                if (targetTheme === 'light') {
+                    if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon');
+                    if(mainToggle) mainToggle.checked = false;
+                } else {
+                    if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun');
+                    if(mainToggle) mainToggle.checked = true;
+                }
+            }
+        }
+
+        // 1. Sprawdź czas i ustaw motyw od razu podczas ładowania strony (brak mrugania ekranu)
+        applyTimeTheme();
+
+        // 2. Sprawdzaj czas co minutę (jeśli wybije 18:00, strona sama przyciemni się na żywo!)
+        setInterval(applyTimeTheme, 60000);
+
+        // 3. Po całkowitym załadowaniu strony zaktualizuj też ikonki
+        document.addEventListener('DOMContentLoaded', applyTimeTheme);
+
+        // 4. Przycisk ręczny nadal działa (dla osób, które chcą zmienić motyw na chwilę)
+        function toggleTheme(fromCheckbox = false) {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle');
+            
+            if (htmlEl.getAttribute('data-theme') === 'light') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = true;
+            } else {
+                htmlEl.setAttribute('data-theme', 'light');
+                if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = false;
+            }
+        }
+        // --- SKRYPT DO FULLSCREEN ---
+        function toggleFullScreen() {
+            const player = document.querySelector('.player-section');
+            const icon = document.getElementById('fullscreenIcon');
+            
+            if (!document.fullscreenElement) {
+                player.requestFullscreen().catch(err => {
+                    alert(`Błąd trybu pełnoekranowego: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Podmiana ikonki, jeśli wyjdziemy wciskając klawisz ESC
+        document.addEventListener('fullscreenchange', () => {
+            const icon = document.getElementById('fullscreenIcon');
+            if (document.fullscreenElement) {
+                icon.classList.replace('ph-corners-out', 'ph-corners-in');
+            } else {
+                icon.classList.replace('ph-corners-in', 'ph-corners-out');
+            }
+        });
+
+        // --- ZARZĄDZANIE PANELAMI ŚRODKOWYMI (EduNotes / Quiz) ---
+        const mainWrapper = document.getElementById('mainLiveWrapper');
+
+        function toggleEduNotes() {
+            if(mainWrapper.classList.contains('quiz-active')) {
+                mainWrapper.classList.remove('quiz-active');
+            }
+            mainWrapper.classList.toggle('notes-active');
+            
+            if(!mainWrapper.classList.contains('notes-active')) {
+                document.getElementById('aiNotesToggle').checked = false;
+                document.getElementById('aiListening').style.display = 'none';
+                clearTimeout(aiNoteTimeout);
+            }
+        }
+
+        function toggleLiveQuiz() {
+            if(mainWrapper.classList.contains('notes-active')) {
+                mainWrapper.classList.remove('notes-active');
+                document.getElementById('aiNotesToggle').checked = false;
+                document.getElementById('aiListening').style.display = 'none';
+                clearTimeout(aiNoteTimeout);
+            }
+            mainWrapper.classList.toggle('quiz-active');
+            if(mainWrapper.classList.contains('quiz-active') && currentLiveIndex === 0 && scoreLive === 0) {
+                initLiveQuiz();
+            }
+        }
+
+        // --- SKRYPT EDUNOTES ---
+        let aiNoteTimeout;
+        function toggleAINotes(checkbox) {
+            const indicator = document.getElementById('aiListening'); const textarea = document.getElementById('liveNotesArea');
+            if(checkbox.checked) { 
+                indicator.style.display = 'flex'; 
+                aiNoteTimeout = setTimeout(() => { 
+                    const textToType = "Notatki na żywo:\n• Funkcja kwadratowa opisuje parabolę.\n• Wierzchołek paraboli: p = -b/2a.\n• Delta: b^2 - 4ac.\n\nMoje własne dopiski: "; 
+                    if(textarea.value === "") { typeWriter(textarea, textToType, 0); } 
+                }, 1500); 
+            } else { 
+                indicator.style.display = 'none'; clearTimeout(aiNoteTimeout); 
+            }
+        }
+        function typeWriter(element, text, i) {
+            if (!document.getElementById('aiNotesToggle').checked) return;
+            if (i < text.length) { 
+                element.value += text.charAt(i); 
+                element.scrollTop = element.scrollHeight; 
+                setTimeout(() => typeWriter(element, text, i + 1), 30); 
+            } else { 
+                document.getElementById('aiListening').style.display = 'none'; 
+            }
+        }
+
+        // --- SKRYPT QUIZU MATEMATYCZNEGO ---
+        const liveQuizData = [
+            { type: "tf", q: "Funkcja kwadratowa zawsze ma co najmniej jedno miejsce zerowe.", correct: false },
+            { type: "choice", q: "Jak nazywa się krzywa będąca wykresem funkcji kwadratowej?", opts: ["Hiperbola", "Sinusoida", "Parabola", "Prosta"], correct: 2 },
+            { type: "open", q: "Ile wynosi delta, jeśli funkcja kwadratowa ma dokładnie jedno rozwiązanie? (Wpisz cyfrę)", correctAnswers: ["0", "zero"] },
+            { type: "tf", q: "Delta (wyróżnik) może być liczbą ujemną.", correct: true },
+            { type: "choice", q: "Z jakiego wzoru liczymy współrzędną p wierzchołka paraboli?", opts: ["-b/a", "-b/2a", "-Delta/4a", "c/a"], correct: 1 }
+        ];
+
+        let currentLiveIndex = 0; let scoreLive = 0; let isLiveAnswerChecked = false;
+
+        function initLiveQuiz() { 
+            currentLiveIndex = 0; scoreLive = 0; 
+            document.getElementById('quizActiveArea').style.display = 'flex'; 
+            document.getElementById('quizSummaryArea').style.display = 'none'; 
+            document.getElementById('quizSummaryArea').style.opacity = '0'; 
+            loadLiveQuestion(currentLiveIndex); 
+        }
+        
+        function loadLiveQuestion(index) {
+            isLiveAnswerChecked = false; 
+            const data = liveQuizData[index];
+            document.getElementById('quizProgressBar').style.width = `${((index + 1) / liveQuizData.length) * 100}%`; 
+            document.getElementById('quizProgressText').textContent = `Pytanie ${index + 1} z ${liveQuizData.length}`;
+            document.getElementById('quizQuestionText').textContent = data.q;
+            
+            const container = document.getElementById('quizOptionsContainer');
+            const checkBtn = document.getElementById('checkQuizBtn');
+            const feedback = document.getElementById('openAnswerFeedback');
+            feedback.style.display = 'none';
+
+            if (data.type === "open") {
+                container.innerHTML = `<input type="text" class="open-input" id="liveOpenInput" placeholder="Wpisz odpowiedź..." oninput="checkLiveOpenInput()">`;
+                checkBtn.disabled = true;
+            } else if (data.type === "tf") {
+                container.innerHTML = `
+                    <div style="display:flex; gap:10px;">
+                        <div class="quiz-option" style="flex:1; justify-content:center;" onclick="selectLiveQuizOption(this)" data-correct="${data.correct === true}">Prawda</div>
+                        <div class="quiz-option" style="flex:1; justify-content:center;" onclick="selectLiveQuizOption(this)" data-correct="${data.correct === false}">Fałsz</div>
+                    </div>
+                `;
+                checkBtn.disabled = true;
+            } else {
+                const letters = ['A', 'B', 'C', 'D'];
+                container.innerHTML = data.opts.map((opt, i) => `
+                    <div class="quiz-option" onclick="selectLiveQuizOption(this)" data-correct="${i === data.correct}">
+                        <span>${letters[i]}. ${opt}</span>
+                        <i class="ph-fill ph-check-circle icon-state" style="display:none;"></i>
+                    </div>
+                `).join('');
+                checkBtn.disabled = true;
+            }
+            
+            checkBtn.innerHTML = "Sprawdź odpowiedź"; 
+            checkBtn.style.background = 'var(--text-gray)';
+        }
+
+        function checkLiveOpenInput() {
+            if(isLiveAnswerChecked) return;
+            const input = document.getElementById('liveOpenInput');
+            const checkBtn = document.getElementById('checkQuizBtn');
+            if(input.value.trim().length > 0) {
+                checkBtn.disabled = false;
+                checkBtn.style.background = 'var(--brand-gradient)';
+            } else {
+                checkBtn.disabled = true;
+                checkBtn.style.background = 'var(--text-gray)';
+            }
+        }
+
+        function selectLiveQuizOption(btn) { 
+            if (isLiveAnswerChecked) return; 
+            document.querySelectorAll('#quizOptionsContainer .quiz-option').forEach(el => el.classList.remove('selected')); 
+            btn.classList.add('selected'); 
+            document.getElementById('checkQuizBtn').disabled = false; 
+            document.getElementById('checkQuizBtn').style.background = 'var(--brand-gradient)'; 
+        }
+
+        function handleLiveQuizButton() { 
+            if (isLiveAnswerChecked) { 
+                currentLiveIndex++; 
+                if (currentLiveIndex < liveQuizData.length) loadLiveQuestion(currentLiveIndex); 
+                else showLiveQuizSummary(); 
+            } else {
+                checkLiveCurrentAnswer(); 
+            }
+        }
+
+        function checkLiveCurrentAnswer() {
+            isLiveAnswerChecked = true;
+            const data = liveQuizData[currentLiveIndex];
+            const checkBtn = document.getElementById('checkQuizBtn');
+
+            if (data.type === "open") {
+                const input = document.getElementById('liveOpenInput');
+                const feedback = document.getElementById('openAnswerFeedback');
+                const userVal = input.value.trim().toLowerCase();
+                
+                let isCorrect = data.correctAnswers.some(ans => userVal === ans);
+                feedback.style.display = 'block';
+                input.disabled = true;
+
+                if (isCorrect) {
+                    scoreLive++;
+                    input.classList.add('correct');
+                    feedback.style.color = 'var(--success-color)';
+                    feedback.innerHTML = '<i class="ph-fill ph-check-circle" style="vertical-align: middle;"></i> Zgadza się!';
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>';
+                    checkBtn.style.background = 'var(--success-color)';
+                } else {
+                    input.classList.add('wrong');
+                    feedback.style.color = 'var(--error-color)';
+                    feedback.innerHTML = `<i class="ph-fill ph-x-circle" style="vertical-align: middle;"></i> Prawidłowa odpowiedź: <b>${data.correctAnswers[0]}</b>`;
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>';
+                    checkBtn.style.background = 'var(--text-gray)';
+                }
+            } else {
+                const selected = document.querySelector('#quizOptionsContainer .quiz-option.selected'); 
+                if(!selected) return; 
+                
+                const isCorrect = selected.getAttribute('data-correct') === 'true'; 
+                
+                selected.classList.remove('selected'); 
+                
+                if(isCorrect) { 
+                    scoreLive++; selected.classList.add('correct'); 
+                    if(selected.querySelector('.icon-state')) selected.querySelector('.icon-state').style.display = 'block';
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>'; checkBtn.style.background = 'var(--success-color)'; 
+                } else { 
+                    selected.classList.add('wrong'); 
+                    const correctOption = document.querySelector('#quizOptionsContainer .quiz-option[data-correct="true"]'); 
+                    correctOption.classList.add('correct'); 
+                    if(correctOption.querySelector('.icon-state')) correctOption.querySelector('.icon-state').style.display = 'block'; 
+                    checkBtn.innerHTML = 'Dalej <i class="ph ph-arrow-right"></i>'; checkBtn.style.background = 'var(--text-gray)'; 
+                }
+            }
+        }
+
+        function showLiveQuizSummary() {
+            document.getElementById('quizActiveArea').style.display = 'none'; const summary = document.getElementById('quizSummaryArea'); summary.style.display = 'flex';
+            document.getElementById('finalScoreText').textContent = `${scoreLive}/${liveQuizData.length}`;
+            setTimeout(() => { summary.style.opacity = '1'; }, 50);
+        }
+
+        // --- SKRYPT CZATU NA ŻYWO & Q&A ---
+        const chatBox = document.getElementById('chatMessages');
+        const fakeUsers = ['Ania_Z', 'Kamil_x', 'Mati_Mati', 'Zuzia_18', 'Piotr_K', 'Julia.Kowalska', 'Olek_Dev'];
+        const fakeMessages = [
+            "Teraz wszystko jasne, dzięki!",
+            "Skąd wzięła się ta 2 w mianowniku?",
+            "Zapisuję to do zeszytu ✍️",
+            "Super tłumaczysz, lepiej niż w szkole haha",
+            "A co jeśli delta wyjdzie ujemna?",
+            "🔥🔥🔥",
+            "Zaraz matura, ratujesz mi życie",
+            "Można prosić o trochę wolniej?",
+            "Zrozumiałem to w 5 minut, szok."
+        ];
+
+        let isQuestionMode = false;
+
+        function toggleQuestionMode() {
+            isQuestionMode = !isQuestionMode;
+            const btn = document.getElementById('qnaToggleBtn');
+            const input = document.getElementById('myChatInput');
+            if(isQuestionMode) {
+                btn.classList.add('active');
+                input.placeholder = "Zadaj pytanie prowadzącemu...";
+            } else {
+                btn.classList.remove('active');
+                input.placeholder = "Napisz coś...";
+            }
+        }
+
+        function addChatMessage(user, text, isHighlight = false, isQuestion = false, avatarId = Math.floor(Math.random()*70)) {
+            const msgDiv = document.createElement('div');
+            
+            let classes = 'chat-msg';
+            if(isHighlight) classes += ' highlight';
+            if(isQuestion) classes += ' question';
+            msgDiv.className = classes;
+            
+            msgDiv.innerHTML = `
+                <div class="chat-avatar" style="background-image: url('https://i.pravatar.cc/100?img=${avatarId}');"></div>
+                <div class="chat-text-area">
+                    <span class="chat-user">${user}</span>
+                    <span class="chat-text">${text}</span>
+                </div>
+            `;
+            chatBox.appendChild(msgDiv);
+            
+            chatBox.scrollTo({
+                top: chatBox.scrollHeight,
+                behavior: 'smooth'
+            });
+
+            if(chatBox.children.length > 30) {
+                chatBox.removeChild(chatBox.firstChild);
+            }
+        }
+
+        setInterval(() => {
+            const randomUser = fakeUsers[Math.floor(Math.random() * fakeUsers.length)];
+            const randomMsg = fakeMessages[Math.floor(Math.random() * fakeMessages.length)];
+            
+            const isHighlight = Math.random() > 0.9; 
+            const msg = isHighlight ? "Wysyła 🎁 100 EduCoins!" : randomMsg;
+            
+            addChatMessage(randomUser, msg, isHighlight, false);
+
+            const viewerEl = document.getElementById('viewerCount');
+            let currentViewers = parseInt(viewerEl.innerText.replace(/,/g, ''));
+            currentViewers += Math.floor(Math.random() * 5) - 2;
+            viewerEl.innerText = currentViewers.toLocaleString();
+
+        }, 3000); 
+
+        function checkChatInput() {
+            const input = document.getElementById('myChatInput');
+            const btn = document.getElementById('sendChatBtn');
+            if (input.value.trim().length > 0) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        }
+
+        function sendMyMessage() {
+            const input = document.getElementById('myChatInput');
+            const text = input.value.trim();
+            if(text !== "") {
+                addChatMessage('Ty (Uczeń)', text, false, isQuestionMode, 12); 
+                input.value = '';
+                checkChatInput();
+                if(isQuestionMode) toggleQuestionMode(); 
+            }
+        }
+
+        function handleEnter(e) {
+            if(e.key === 'Enter') sendMyMessage();
+        }
+
+        // --- LATAJĄCE REAKCJE (SERDUSZKA) ---
+        const heartsContainer = document.getElementById('heartsContainer');
+        const colors = ['#FF6B6B', '#8B5CF6', '#7C9EFF', '#F59E0B', '#34C759'];
+
+        function spawnHeart(emoji) {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerText = emoji;
+            
+            if(emoji === '❤️') {
+                heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            const drift = (Math.random() * 40 - 20) + 'px';
+            heart.style.setProperty('--drift', drift);
+
+            heartsContainer.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 2500);
+        }
+
+        setInterval(() => {
+            if(Math.random() > 0.5) spawnHeart('❤️');
+        }, 1500);
+
+    </script>
+</body>
+</html>
