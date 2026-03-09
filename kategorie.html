@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShorts - Kategorie</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ZMIENNE --- */
+        :root {
+            --bg-base: #F0F0F5; --text-dark: #1D1D1F; --text-gray: #86868B; --text-muted: #A1A1A6; --logo-base: #1E293B; 
+            
+            --glass-bg: rgba(255, 255, 255, 0.15); 
+            --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.08); 
+            --ultra-glass-bg: rgba(255, 255, 255, 0.05); 
+            --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 12px 40px rgba(0, 0, 0, 0.05);
+            
+            --icon-bg: rgba(255, 255, 255, 0.6); --hover-bg: rgba(255, 255, 255, 0.9); --brand-accent: #7C9EFF;
+            --brand-gradient: linear-gradient(135deg, var(--brand-accent), #8B5CF6);
+            --success-color: #34C759; --error-color: #FF3B30;
+
+            --spring-easing: cubic-bezier(0.32, 0.72, 0, 1);
+            --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0F1115; --text-dark: #F5F5F7; --text-gray: #A1A1A6; --text-muted: #6E6E73; --logo-base: #C1C1C5; 
+            --glass-bg: rgba(30, 30, 32, 0.4); 
+            --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 12px 40px rgba(0, 0, 0, 0.5); 
+            --ultra-glass-bg: rgba(15, 15, 18, 0.3); 
+            --ultra-glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+            --icon-bg: rgba(255, 255, 255, 0.08); --hover-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        ::-webkit-scrollbar { width: 0px; height: 0px; display: none; }
+        
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', sans-serif; 
+            -webkit-font-smoothing: antialiased; 
+            -moz-osx-font-smoothing: grayscale; 
+            scrollbar-width: none; 
+        }
+        
+        body { background-color: var(--bg-base); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.5s var(--spring-easing); position: relative; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity: 0.04; z-index: 100; pointer-events: none; }
+        
+        .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.7; animation: float 25s infinite alternate var(--spring-easing); }
+        .blob-1 { width: 50vw; height: 50vw; background: rgba(139, 92, 246, 0.15); top: -20%; left: 20%; }
+        .blob-2 { width: 45vw; height: 45vw; background: rgba(124, 158, 255, 0.15); bottom: -15%; right: -5%; animation-delay: -3s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-3%, 5%) scale(1.05); } }
+
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(60px) saturate(180%); -webkit-backdrop-filter: blur(60px) saturate(180%); border: none; box-shadow: var(--glass-shadow); }
+        .ultra-glass { background: var(--ultra-glass-bg); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border: none; box-shadow: var(--ultra-glass-shadow); }
+
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; height: 100px; z-index: 10; flex-shrink: 0;}
+        .logo { font-size: 34px; font-weight: 700; letter-spacing: -0.5px; width: 250px; color: var(--logo-base); transition: color 0.5s ease; display: flex; align-items: center; cursor: pointer; }
+        .brand-text { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
+        .kern-h { margin-left: -1.5px; margin-right: -2px; } 
+        .play-o { font-size: 0.75em; margin: 0 -3px 0 -2px; display: inline-block; padding: 2px; vertical-align: baseline; transform: translateY(4px); }
+        .kern-r { margin-left: -1px; } .kern-ts { margin-left: 1px; } 
+        
+        .search-container { flex: 1; display: flex; justify-content: center; padding-right: 40px; }
+        .search-bar { border-radius: 16px; padding: 10px 20px; width: 580px; max-width: 100%; display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text; }
+        .search-bar:hover { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 25px rgba(255, 255, 255, 0.1), var(--ultra-glass-shadow); }
+        [data-theme="light"] .search-bar:hover { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--ultra-glass-shadow); }
+        .search-bar:focus-within { background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 0 0 2px rgba(124, 158, 255, 0.5), var(--glass-shadow); border-color: transparent; }
+        [data-theme="light"] .search-bar:focus-within { background: #fff; }
+        .search-bar i { color: var(--text-muted); font-size: 18px; margin-left: 4px; }
+        .search-bar input { background: transparent; border: none; outline: none; margin-left: 12px; width: 100%; font-size: 14px; color: var(--text-dark); font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+        
+        .header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; width: 100%; max-width: 250px;}
+        .icon-btn { background-color: var(--icon-bg); width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-dark); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 18px; flex-shrink: 0;}
+        .icon-btn:hover { background-color: var(--hover-bg); transform: scale(1.06); }
+        .profile-section { display: flex; align-items: center; gap: 14px; padding: 5px 5px 5px 20px; border-radius: 40px; cursor: pointer; background-color: var(--icon-bg); transition: all 0.2s ease; flex-shrink: 0;}
+        .profile-section:hover { background-color: var(--hover-bg); transform: scale(1.02); }
+        .date-info-flat { font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; letter-spacing: 0.3px; }
+        .profile-pic { width: 34px; height: 34px; background: linear-gradient(135deg, #E2E2E2, #CFCFCF); border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+
+        /* --- SIDEBAR --- */
+        main { display: flex; flex: 1; padding: 0 40px 20px 40px; gap: 40px; align-items: stretch; overflow: hidden; height: calc(100vh - 100px);}
+        .sidebar-container { width: 250px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; padding-bottom: 10px; height: 100%;}
+        .sidebar { width: 100%; flex: 1; min-height: 0; border-radius: 28px; padding: 24px 16px; transition: all 0.6s var(--spring-easing); overflow-y: auto; scrollbar-width: none;}
+        .sidebar-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px; margin-bottom: 12px; margin-top: 5px; }
+        
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--text-gray); font-weight: 500; font-size: 14px; margin-bottom: 6px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item i { width: 20px; text-align: center; font-size: 20px; transition: transform 0.2s; }
+        .nav-item.active { background-color: var(--icon-bg); color: var(--brand-accent); font-weight: 600; box-shadow: var(--glass-shadow); }
+        .nav-item:hover:not(.active) { background-color: var(--hover-bg); color: var(--text-dark); }
+        
+        .hidden-menu-items { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.6s var(--spring-easing); }
+        .sidebar.expanded .hidden-menu-items { max-height: 500px; opacity: 1; margin-top: 6px; }
+        .expand-toggle { cursor: pointer; color: var(--brand-accent); }
+        .sidebar.expanded .expand-toggle i { transform: rotate(180deg); }
+
+        .back-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 13px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; align-self: flex-start; height: 48px; width: 100%; box-sizing: border-box; flex-shrink: 0; margin-bottom: 5px;}
+        .back-btn span, .back-btn i { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; font-size: 15px; }
+        .back-btn:hover { background: var(--hover-bg); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+
+        /* --- KATEGORIE DASHBOARD --- */
+        .categories-wrapper { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 15px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 40px; scroll-behavior: smooth;}
+        
+        /* Wyszukiwarka Hero */
+        .cat-hero-search {
+            width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px 20px; text-align: center;
+        }
+        .cat-hero-title { font-size: 32px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; margin-bottom: 24px; }
+        .big-search-bar { 
+            border-radius: 20px; padding: 16px 28px; width: 100%; max-width: 650px; 
+            display: flex; align-items: center; transition: all 0.4s var(--spring-easing); cursor: text;
+            background: var(--ultra-glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(255,255,255,0.2);
+        }
+        [data-theme="dark"] .big-search-bar { box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1); }
+        .big-search-bar:focus-within { transform: scale(1.02); box-shadow: 0 20px 40px rgba(124, 158, 255, 0.2), inset 0 0 0 2px var(--brand-accent); }
+        .big-search-bar i { color: var(--text-muted); font-size: 24px; margin-right: 16px; }
+        .big-search-bar input { flex: 1; background: transparent; border: none; outline: none; font-size: 16px; color: var(--text-dark); font-family: inherit; }
+        .big-search-bar input::placeholder { color: var(--text-muted); }
+
+        .quick-tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        .q-tag { padding: 8px 16px; border-radius: 20px; background: var(--icon-bg); color: var(--text-gray); font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: var(--glass-shadow); }
+        .q-tag:hover { background: var(--hover-bg); color: var(--text-dark); transform: translateY(-2px); }
+
+        /* BENTO GRID KATEGORII */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-auto-rows: 220px;
+            gap: 24px;
+        }
+        
+        .cat-card {
+            position: relative; border-radius: 32px; overflow: hidden;
+            box-shadow: var(--glass-shadow); cursor: pointer;
+            transition: all 0.5s var(--spring-easing);
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 24px;
+        }
+        .cat-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        
+        /* Rozmiary w siatce */
+        .card-wide { grid-column: span 2; }
+        .card-tall { grid-row: span 2; }
+        .card-full { grid-column: 1 / -1; min-height: 180px; } 
+        
+        @media (max-width: 1100px) { .card-wide { grid-column: span 1; } }
+
+        /* Tła zdjęciowe */
+        .cat-bg {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            z-index: 0; transition: transform 0.8s var(--spring-easing);
+        }
+        .cat-card:hover .cat-bg { transform: scale(1.08); }
+        
+        /* Overlay klasyczny (Pionowy gradient) */
+        .cat-overlay {
+            position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+            background: linear-gradient(to top, rgba(15,17,21, 0.9) 0%, rgba(15,17,21, 0.2) 60%, rgba(15,17,21, 0.1) 100%);
+            transition: opacity 0.4s;
+        }
+        [data-theme="light"] .cat-overlay { background: linear-gradient(to top, rgba(255,255,255, 0.9) 0%, rgba(255,255,255, 0.4) 60%, rgba(255,255,255, 0.1) 100%); }
+        .cat-card:hover .cat-overlay { opacity: 0.9; }
+
+        /* Overlay poziomy (Dla pełnego panelu na dole) */
+        .cat-overlay-horizontal {
+            position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+            background: linear-gradient(to right, rgba(15,17,21, 0.95) 0%, rgba(15,17,21, 0.4) 50%, transparent 100%);
+            transition: opacity 0.4s;
+        }
+        [data-theme="light"] .cat-overlay-horizontal { background: linear-gradient(to right, rgba(255,255,255, 0.95) 0%, rgba(255,255,255, 0.6) 50%, transparent 100%); }
+        .cat-card:hover .cat-overlay-horizontal { opacity: 0.9; }
+
+        /* Zawartość w klasycznych kartach */
+        .cat-content { position: relative; z-index: 2; width: 100%; }
+        .cat-icon { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; font-size: 24px; color: #fff; margin-bottom: 12px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.4); transition: 0.3s; }
+        [data-theme="light"] .cat-icon { background: rgba(0,0,0,0.6); }
+        .cat-card:hover .cat-icon { background: var(--brand-gradient); color: #fff; transform: scale(1.1) rotate(-5deg); }
+        
+        .cat-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; letter-spacing: -0.3px; }
+        [data-theme="light"] .cat-title { color: #000; }
+        .cat-count { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.7); }
+        [data-theme="light"] .cat-count { color: rgba(0,0,0,0.6); }
+
+        /* Magicznie pojawiające się podkategorie (Hover) */
+        .cat-subtags { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.5s var(--spring-easing); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0; }
+        .cat-card:hover .cat-subtags { max-height: 80px; opacity: 1; margin-top: 16px; }
+        .subtag { background: rgba(255,255,255,0.15); backdrop-filter: blur(5px); color: #fff; padding: 6px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.2); }
+        [data-theme="light"] .subtag { background: rgba(0,0,0,0.1); color: #000; box-shadow: none; }
+        .subtag:hover { background: var(--brand-gradient); color: #fff; }
+
+        /* Modyfikacja dla pełnego panelu (.card-full) */
+        .card-full .cat-content { display: flex; flex-direction: row; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px; }
+        .hero-btn { background: #fff; color: #000; border: none; padding: 12px 24px; border-radius: 40px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s var(--spring-bounce); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        [data-theme="light"] .hero-btn { background: #000; color: #fff; }
+        .hero-btn:hover { transform: scale(1.05); box-shadow: 0 10px 25px rgba(255,255,255,0.2); }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Edu<span class="brand-text">S</span><span class="brand-text kern-h">h</span><i class="ph-fill ph-play-circle play-o brand-text"></i><span class="brand-text kern-r">r</span><span class="brand-text kern-ts">ts</span></div>
+        <div class="search-container">
+            <div class="search-bar ultra-glass">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Szukaj pojęć, lekcji, tagów...">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn glass-panel" onclick="toggleTheme()" id="themeBtn"><i class="ph ph-sun"></i></button>
+            <button class="icon-btn glass-panel"><i class="ph ph-bell"></i></button>
+            <div class="profile-section glass-panel" onclick="window.location.href='profil.html'">
+                <div class="date-info-flat" id="live-clock">-- -- ----, --:--</div>
+                <div class="profile-pic"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="sidebar-container">
+            <aside class="sidebar ultra-glass" id="sidebarMenu">
+                <div class="sidebar-title">Menu</div>
+                <a href="index.html" class="nav-item"><i class="ph ph-house"></i> Home</a>
+                <a href="polecane.html" class="nav-item"><i class="ph ph-fire"></i> Polecane</a>
+                <a href="kategorie.html" class="nav-item active"><i class="ph-fill ph-shapes"></i> Kategorie</a>
+                
+                <div class="hidden-menu-items">
+                    <a href="ulubione.html" class="nav-item"><i class="ph ph-heart"></i> Ulubione</a>
+                    <a href="live.html" class="nav-item"><i class="ph ph-broadcast"></i> Live</a>
+                    <a href="historia.html" class="nav-item"><i class="ph ph-clock-counter-clockwise"></i> Historia</a>
+                    <a href="profil.html" class="nav-item"><i class="ph ph-user"></i> Profil</a>
+                    <a href="ustawienia.html" class="nav-item"><i class="ph ph-gear"></i> Ustawienia</a>
+                </div>
+                <a href="javascript:void(0)" class="nav-item expand-toggle" onclick="toggleMenu()"><i class="ph ph-caret-down"></i> <span id="expandText">Rozwiń</span></a>
+            </aside>
+            <a href="index.html" class="back-btn glass-panel"><i class="ph ph-sign-out"></i><span>Back to Edunity</span></a>
+        </div>
+
+        <div class="categories-wrapper">
+            
+            <div class="cat-hero-search">
+                <h1 class="cat-hero-title">Czego chcesz się dzisiaj uczyć?</h1>
+                <div class="big-search-bar">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" placeholder="Wyszukaj przedmiot, temat, zagadnienie...">
+                </div>
+                <div class="quick-tags">
+                    <div class="q-tag">🧬 Genetyka</div>
+                    <div class="q-tag">💻 Python dla zielonych</div>
+                    <div class="q-tag">🇬🇧 Matura J. Angielski</div>
+                    <div class="q-tag">🌌 Astrofizyka</div>
+                </div>
+            </div>
+
+            <div class="bento-grid">
+                
+                <div class="cat-card card-wide" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1530213786676-412f10d655f4?auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-plant"></i></div>
+                        <div class="cat-title">Biologia & Natura</div>
+                        <div class="cat-count">12.4k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Anatomia</span>
+                            <span class="subtag">Genetyka</span>
+                            <span class="subtag">Botanika</span>
+                            <span class="subtag">Ewolucja</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card card-tall" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-code"></i></div>
+                        <div class="cat-title">Informatyka</div>
+                        <div class="cat-count">8.1k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Python</span>
+                            <span class="subtag">Web Dev</span>
+                            <span class="subtag">AI & ML</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-atom"></i></div>
+                        <div class="cat-title">Fizyka & Kosmos</div>
+                        <div class="cat-count">9.2k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Astrofizyka</span>
+                            <span class="subtag">Kwantowa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=600&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-function"></i></div>
+                        <div class="cat-title">Matematyka</div>
+                        <div class="cat-count">15.8k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Algebra</span>
+                            <span class="subtag">Geometria</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card card-wide" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1461360228754-6e81c478b882?auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-bank"></i></div>
+                        <div class="cat-title">Historia & Społeczeństwo</div>
+                        <div class="cat-count">6.5k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Starożytność</span>
+                            <span class="subtag">XX Wiek</span>
+                            <span class="subtag">Polska</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-translate"></i></div>
+                        <div class="cat-title">Języki Obce</div>
+                        <div class="cat-count">21.3k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Angielski</span>
+                            <span class="subtag">Hiszpański</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1603126859595-8e506552d5e1?auto=format&fit=crop&w=600&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-flask"></i></div>
+                        <div class="cat-title">Chemia</div>
+                        <div class="cat-count">7.4k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Organiczna</span>
+                            <span class="subtag">Eksperymenty</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card card-wide" onclick="window.location.href='kategorie2.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="cat-overlay"></div>
+                    <div class="cat-content">
+                        <div class="cat-icon"><i class="ph ph-rocket-launch"></i></div>
+                        <div class="cat-title">Rozwój Osobisty & Soft Skills</div>
+                        <div class="cat-count">4.2k EduShorts</div>
+                        <div class="cat-subtags">
+                            <span class="subtag">Efektywna Nauka</span>
+                            <span class="subtag">Motywacja</span>
+                            <span class="subtag">Time Management</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-card card-full" onclick="window.location.href='konkursy.html'">
+                    <div class="cat-bg" style="background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&q=80');"></div>
+                    <div class="cat-overlay-horizontal"></div>
+                    <div class="cat-content">
+                        <div>
+                            <div class="cat-icon" style="background: var(--brand-gradient); border: none;"><i class="ph-fill ph-trophy"></i></div>
+                            <div class="cat-title">Konkursy i Wydarzenia NA ŻYWO</div>
+                            <div class="cat-count" style="font-size: 14px;">Sprawdzaj swoją wiedzę w wyzwaniach, zgarniaj nagrody i certyfikaty.</div>
+                        </div>
+                        <button class="hero-btn" onclick="event.stopPropagation(); window.location.href='konkursy.html'">Sprawdź Kalendarz <i class="ph ph-arrow-right"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const textSpan = document.getElementById('expandText');
+            sidebar.classList.toggle('expanded');
+            textSpan.textContent = sidebar.classList.contains('expanded') ? "Zwiń" : "Rozwiń";
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+            const months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+            document.getElementById('live-clock').textContent = `${now.getDate()} ${months[now.getMonth()]}, ${days[now.getDay()]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+      // --- AUTOMATYCZNY MOTYW OPARTY NA ZEGARZE (5:00 - 18:00) ---
+        
+        function applyTimeTheme() {
+            const hour = new Date().getHours();
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle'); // Dla zakładki ustawień
+
+            // Od 5:00 do 17:59 jest dzień. Od 18:00 do 4:59 jest noc.
+            const isDaytime = hour >= 5 && hour < 18;
+            const targetTheme = isDaytime ? 'light' : 'dark';
+
+            // Zmieniamy tryb tylko wtedy, gdy różni się od docelowego
+            if (htmlEl.getAttribute('data-theme') !== targetTheme) {
+                htmlEl.setAttribute('data-theme', targetTheme);
+
+                // Aktualizacja ikonki słońce/księżyc
+                if (targetTheme === 'light') {
+                    if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon');
+                    if(mainToggle) mainToggle.checked = false;
+                } else {
+                    if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun');
+                    if(mainToggle) mainToggle.checked = true;
+                }
+            }
+        }
+
+        // 1. Sprawdź czas i ustaw motyw od razu podczas ładowania strony (brak mrugania ekranu)
+        applyTimeTheme();
+
+        // 2. Sprawdzaj czas co minutę (jeśli wybije 18:00, strona sama przyciemni się na żywo!)
+        setInterval(applyTimeTheme, 60000);
+
+        // 3. Po całkowitym załadowaniu strony zaktualizuj też ikonki
+        document.addEventListener('DOMContentLoaded', applyTimeTheme);
+
+        // 4. Przycisk ręczny nadal działa (dla osób, które chcą zmienić motyw na chwilę)
+        function toggleTheme(fromCheckbox = false) {
+            const htmlEl = document.documentElement;
+            const themeIcon = document.querySelector('#themeBtn i');
+            const mainToggle = document.getElementById('mainThemeToggle');
+            
+            if (htmlEl.getAttribute('data-theme') === 'light') {
+                htmlEl.setAttribute('data-theme', 'dark');
+                if(themeIcon) themeIcon.classList.replace('ph-moon', 'ph-sun'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = true;
+            } else {
+                htmlEl.setAttribute('data-theme', 'light');
+                if(themeIcon) themeIcon.classList.replace('ph-sun', 'ph-moon'); 
+                if(!fromCheckbox && mainToggle) mainToggle.checked = false;
+            }
+        }
+       
+    </script>
+</body>
+</html>
